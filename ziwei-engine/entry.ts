@@ -1,13 +1,19 @@
 // Browser entry for the Zi Wei engine (src/ is vendored from Renhuai123/ziwei-doushu, MIT).
+import { Solar } from 'lunar-javascript';
+import { SCHOOL_SIHUA_GENG_VARIANTS, SCHOOL_STAR_ID_TO_NAME } from './src/school-data';
+import { SI_HUA_TABLE, STEMS } from './src/constants';
 import { generateChart } from './src/algorithm';
 import { detectPatterns } from './src/patterns';
 import type { ZiweiChart } from './src/types';
+
+export { SCHOOL_CONFIG_LS_KEY } from './src/school-config';
 
 export interface ClockBirth {
   date: string;   // YYYY-MM-DD (Gregorian)
   time: string;   // HH:MM (local clock)
   gender: 'M' | 'F';
   lateZiSameDay?: boolean;
+  sihua?: string;
 }
 
 export interface GuanbuZiweiPattern {
@@ -49,18 +55,52 @@ export function validateBirth(input: ClockBirth): void {
   if (input.gender !== 'M' && input.gender !== 'F') throw new Error('invalid gender: expected M or F');
 }
 
-export function buildChart(input: ClockBirth): GuanbuZiweiResult {
+const variants: Record<string, { key: string; stars: Record<string, string[]> }> = {
+  庚: {
+    key: 'gengYearSihua',
+    stars: Object.fromEntries(Object.entries(SCHOOL_SIHUA_GENG_VARIANTS).map(([code, ids]) =>
+      [code, ids.slice(1).map(id => SCHOOL_STAR_ID_TO_NAME[id])])),
+  },
+  壬: {
+    key: 'renYearSihua',
+    stars: { 'ren-zuofu': SI_HUA_TABLE[8], 'ren-tianfu': ['天梁', '紫微', '天府', '武曲'] },
+  },
+};
+
+function chartDay(input: ClockBirth): [number, number, number] {
   validateBirth(input);
-  let [year, month, day] = input.date.split('-').map(Number);
+  const [y, m, d] = input.date.split('-').map(Number);
+  return input.time.startsWith('23:') ? shiftDay(y, m, d, 1) : [y, m, d];
+}
+
+export function sihuaOptions(input: ClockBirth) {
+  const stem = Solar.fromYmd(...chartDay(input)).getLunar().getYearGan();
+  return variants[stem];
+}
+
+export function buildChart(input: ClockBirth): GuanbuZiweiResult {
+  const [year, month, day] = chartDay(input);
   const [clockHour, clockMinute] = input.time.split(':').map(Number);
-  // Upstream default rule: 23:00–23:59 is charted as 子時 of the following day.
-  if (clockHour === 23) [year, month, day] = shiftDay(year, month, day, 1);
   const hour = clockHour === 23 ? 0 : Math.floor((clockHour + 1) / 2);
   const chart = generateChart({
     year, month, day, hour,
     gender: input.gender === 'F' ? 'female' : 'male',
     origInput: { year: Number(input.date.slice(0, 4)), month: Number(input.date.slice(5, 7)), day: Number(input.date.slice(8, 10)), clockHour, clockMinute },
   }, { lateZiSameDay: input.lateZiSameDay });
+  // 只改這張盤的科、忌，讓格局判定與畫面共用結果，不改 iztro 全域設定。
+  const options = variants[STEMS[chart.lunarInfo.yearStem]]?.stars;
+  const code = input.sihua;
+  const selected = code && options?.[code];
+  if (Array.isArray(selected) && selected[2] !== SI_HUA_TABLE[chart.lunarInfo.yearStem][2]) {
+    const [, , ke, ji] = selected;
+    for (const palace of chart.palaces) {
+      for (const star of palace.stars) {
+        if (star.name === ke) star.siHua = '科';
+        else if (star.name === ji) star.siHua = '忌';
+        else if (star.siHua === '科' || star.siHua === '忌') delete star.siHua;
+      }
+    }
+  }
   // 保留上游已算出的成立條件、破格警示與出處，不只留名稱
   const patterns = detectPatterns(chart).map(p => ({
     name: p.name, level: p.level, palaces: p.palaces, description: p.description,

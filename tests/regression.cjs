@@ -215,7 +215,7 @@ test('B2 different year boundaries and mobile layout',async t=>{
       await p.setViewportSize({width,height:900});
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),lang+width);
       assert.ok(await p.locator('.zw-center').evaluate(el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1),lang+width);
-      for(const el of await p.locator('#zw-settings summary,#zw-settings label,#zw-settings input').all()){
+      for(const el of await p.locator('#zw-settings summary,#zw-settings label:visible,#zw-settings input').all()){
         const box=await el.boundingBox();
         assert.ok(box.height>=44 && box.width>=44);
       }
@@ -261,6 +261,87 @@ test('A3 DST crosses midnight before the late Zi rule',async t=>{
   assert.equal(await p.locator('[data-ui-key="zw_late_zi"]').count(),0);
   for(const pattern of [/扣除夏令時間後/,/daylight saving/i,/waktu musim panas/i]){
     assert.match(await p.locator('#ziwei-result .hint').first().innerText(),pattern);
+    await p.locator('#lang-toggle').click();
+  }
+});
+
+test('E.7 only the applicable selector appears, fits a phone and follows language changes',async t=>{
+  const p=await page(320);t.after(()=>p.close());
+  await p.locator('[data-t=ziwei]').click();
+  await p.evaluate(()=>ensureZiweiEngine().then(()=>true));
+  await p.locator('#zw-settings summary').click();
+  const select=p.locator('#zw-sihua');
+  await p.locator('#zw-date').fill('1990-01-26');
+  await p.locator('#zw-hour').fill('22:59');
+  assert.equal(await select.isVisible(),false);
+  await p.locator('#zw-hour').fill('23:00');
+  for(const [date,labels,count] of [
+    ['1990-01-26',['庚年四化','Geng','Geng'],5],
+    ['1992-05-15',['壬年四化','Ren','Ren'],2],
+  ]){
+    await p.locator('#zw-date').fill(date);
+    assert.ok(await select.isVisible());
+    assert.equal(await select.locator('option').count(),count);
+    for(const label of labels){
+      assert.ok((await p.locator('label[for=zw-sihua]').innerText()).includes(label));
+      const box=await select.boundingBox();
+      assert.ok(box.width>=44 && box.height>=44);
+      assert.ok((await p.locator('#zw-late-same').boundingBox()).height>=44);
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      if(label==='Geng'||label==='Ren')assert.doesNotMatch(await select.innerText(),/[\u3400-\u9fff]/);
+      await p.locator('#lang-toggle').click();
+    }
+  }
+  await p.locator('#zw-date').fill('1990-05-15');
+  await select.selectOption('GYWFX');
+  assert.match(await p.locator('#zw-sihua-note').innerText(),/異表/);
+  await p.locator('#zw-date').fill('1991-05-15');
+  assert.equal(await select.isVisible(),false);
+});
+
+test('E.7 the chart and AI use the selected stars and preferences survive reload',async t=>{
+  const p=await page();t.after(()=>p.close());
+  await p.evaluate(()=>localStorage.setItem('ziwei-school-config-v1',JSON.stringify({leapMonth:'next-month'})));
+  for(const [date,initial,choice,expected] of [
+    ['1990-05-15','GYWYT','GYWFT',['太陽化祿','武曲化權','天府化科','天同化忌']],
+    ['1992-05-15','ren-zuofu','ren-tianfu',['天梁化祿','紫微化權','天府化科','武曲化忌']],
+  ]){
+    await p.locator('[data-t=ziwei]').click();
+    await p.locator('#zw-date').fill(date);
+    await p.locator('#zw-hour').fill('12:00');
+    await p.locator('#zw-settings summary').click();
+    const select=p.locator('#zw-sihua');
+    await select.waitFor({state:'visible',timeout:4000});
+    assert.equal(await select.inputValue(),initial);
+    await select.selectOption(choice);
+    assert.match(await p.locator('#zw-sihua-note').innerText(),/中州派/);
+    const request=p.waitForRequest('**/ask');
+    await draw(p,'ziwei');
+    assert.deepEqual((await request).postDataJSON().facts.FourTransformations,expected);
+    assert.match(await p.locator('.zw-star').filter({hasText:'天府'}).first().innerText(),/科/);
+    await p.reload();
+  }
+  await p.locator('[data-t=ziwei]').click();
+  await p.locator('#zw-settings summary').click();
+  await p.locator('#zw-hour').fill('12:00');
+  for(const [date,choice] of [['1990-05-15','GYWFT'],['1992-05-15','ren-tianfu']]){
+    await p.locator('#zw-date').fill(date);
+    await p.locator('#zw-sihua').waitFor({state:'visible',timeout:4000});
+    assert.equal(await p.locator('#zw-sihua').inputValue(),choice);
+  }
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('ziwei-school-config-v1')).leapMonth),'next-month');
+});
+
+test('late Zi same day refers to the date after daylight saving correction',async t=>{
+  const p=await page();t.after(()=>p.close());
+  await p.locator('[data-t=ziwei]').click();
+  await p.locator('#zw-settings summary').click();
+  await p.locator('#zw-late-same').check();
+  await ziweiChart(p,'1979-07-15','00:30');
+  for(const match of [/扣除夏令時間後/,/daylight saving/i,/waktu musim panas/i]){
+    const hint=await p.locator('#ziwei-result .hint').first().innerText();
+    assert.match(hint,match);
+    assert.match(hint,/1979-07-14/);
     await p.locator('#lang-toggle').click();
   }
 });
