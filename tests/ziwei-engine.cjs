@@ -64,3 +64,56 @@ test('B1 only the BaZi day pillar changes for late Zi',()=>{
   assert.equal(next.chartDate,'1990-05-16');
   assert.equal(same.chartDate,next.chartDate);
 });
+
+function transformations(chart){
+  const stars=chart.palaces.flatMap(p=>p.stars).filter(s=>s.siHua);
+  assert.equal(stars.length,4);
+  return [...'禄权科忌'].map(h=>stars.find(s=>s.siHua===h).name).join(' ');
+}
+
+for(const [date,options] of [
+  ['1990-05-15',{
+    GYWYT:'太阳 武曲 太阴 天同',GYWTY:'太阳 武曲 天同 太阴',GYWFT:'太阳 武曲 天府 天同',
+    GYWFX:'太阳 武曲 天府 天相',GYWTX:'太阳 武曲 天同 天相',
+  }],
+  ['1992-05-15',{'ren-zuofu':'天梁 紫微 左辅 武曲','ren-tianfu':'天梁 紫微 天府 武曲'}],
+]){
+  test('E.7 transformations and unchanged default for '+date,()=>{
+    const birth={date,time:'12:00',gender:'M'};
+    const original=engine.buildChart(birth);
+    assert.equal(transformations(original.chart),Object.values(options)[0]);
+    for(const [sihua,expected] of Object.entries(options)){
+      const result=engine.buildChart({...birth,sihua});
+      assert.equal(transformations(result.chart),expected);
+      assert.deepEqual(result.chart.lunarInfo,original.chart.lunarInfo);
+      if(sihua===Object.keys(options)[0])assert.deepEqual(result,original);
+    }
+    assert.deepEqual(engine.buildChart(birth),original);
+    assert.deepEqual(engine.buildChart({...birth,sihua:'unknown'}),original);
+  });
+}
+
+test('E.7 uses the Zi Wei year, including the 23:00 lunar new year boundary',()=>{
+  const birth={date:'1990-01-26',time:'22:59',gender:'M'};
+  assert.deepEqual(engine.buildChart({...birth,sihua:'GYWFT'}),engine.buildChart(birth));
+  assert.equal(transformations(engine.buildChart({...birth,time:'23:00',sihua:'GYWFT'}).chart),'太阳 武曲 天府 天同');
+  assert.equal(transformations(engine.buildChart({...birth,time:'23:00',sihua:'ren-tianfu'}).chart),'太阳 武曲 太阴 天同');
+});
+
+test('E.7 sihuaOptions follows every Geng and Ren New Year boundary independently of BaZi',()=>{
+  for(const [date,before,after] of [
+    ['1990-01-26',undefined,'gengYearSihua'],
+    ['1991-02-14','gengYearSihua',undefined],
+    ['1992-02-03',undefined,'renYearSihua'],
+    ['1993-01-22','renYearSihua',undefined],
+  ]){
+    for(const [time,key] of [['22:59',before],['23:00',after]]){
+      const birth={date,time,gender:'M',lateZiSameDay:true};
+      assert.equal(engine.sihuaOptions(birth)?.key,key,date+' '+time);
+      const sihua=date.startsWith('1990')||date.startsWith('1991')?'GYWTX':'ren-tianfu';
+      const result=engine.buildChart({...birth,sihua});
+      if(key)assert.equal(transformations(result.chart),key==='gengYearSihua'?'太阳 武曲 天同 天相':'天梁 紫微 天府 武曲');
+      else assert.deepEqual(result,engine.buildChart(birth));
+    }
+  }
+});

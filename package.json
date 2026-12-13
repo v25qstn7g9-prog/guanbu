@@ -2,7 +2,7 @@
   "name": "guanbu",
   "private": true,
   "scripts": {
-    "build": "echo 'guanbu: 靜態資源與 Worker 無需建置步驟'",
+    "build": "node ziwei-engine/build.mjs --check",
     "test": "node --test tests/*.cjs",
     "build:ziwei": "node ziwei-engine/build.mjs",
     "build:ziwei-terms": "node ziwei-engine/build-pattern-terms.mjs"
