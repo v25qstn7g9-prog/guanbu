@@ -119,4 +119,4 @@ if (typeof LOCAL_READING_TRANSLATIONS !== 'undefined') {
   }));
 }
 
-if (typeof module !== 'undefined') module.exports = {ZW_PLACES, zwFindPlace, zwTrueSolarTime, zwPlaceName};
+if (typeof module !== 'undefined') module.exports = {ZW_PLACES, zwFindPlace, zwTrueSolarTime, zwTaipeiStandardTime, zwPlaceName};
