@@ -99,3 +99,21 @@ test('E.7 uses the Zi Wei year, including the 23:00 lunar new year boundary',()=
   assert.equal(transformations(engine.buildChart({...birth,time:'23:00',sihua:'GYWFT'}).chart),'太阳 武曲 天府 天同');
   assert.equal(transformations(engine.buildChart({...birth,time:'23:00',sihua:'ren-tianfu'}).chart),'太阳 武曲 太阴 天同');
 });
+
+test('E.7 sihuaOptions follows every Geng and Ren New Year boundary independently of BaZi',()=>{
+  for(const [date,before,after] of [
+    ['1990-01-26',undefined,'gengYearSihua'],
+    ['1991-02-14','gengYearSihua',undefined],
+    ['1992-02-03',undefined,'renYearSihua'],
+    ['1993-01-22','renYearSihua',undefined],
+  ]){
+    for(const [time,key] of [['22:59',before],['23:00',after]]){
+      const birth={date,time,gender:'M',lateZiSameDay:true};
+      assert.equal(engine.sihuaOptions(birth)?.key,key,date+' '+time);
+      const sihua=date.startsWith('1990')||date.startsWith('1991')?'GYWTX':'ren-tianfu';
+      const result=engine.buildChart({...birth,sihua});
+      if(key)assert.equal(transformations(result.chart),key==='gengYearSihua'?'太阳 武曲 天同 天相':'天梁 紫微 天府 武曲');
+      else assert.deepEqual(result,engine.buildChart(birth));
+    }
+  }
+});

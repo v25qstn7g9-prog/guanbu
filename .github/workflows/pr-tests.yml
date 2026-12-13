@@ -16,9 +16,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Verify committed Zi Wei bundle against source
+        run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
-      - run: npm run build
       - uses: actions/upload-artifact@v4
         if: always()
         with:

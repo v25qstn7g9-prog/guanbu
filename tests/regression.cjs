@@ -294,7 +294,7 @@ test('E.7 only the applicable selector appears, fits a phone and follows languag
   }
   await p.locator('#zw-date').fill('1990-05-15');
   await select.selectOption('GYWFX');
-  assert.match(await p.locator('#zw-sihua-note').innerText(),/異表/);
+  assert.match(await p.locator('#zw-sihua-note').innerText(),/另說表/);
   await p.locator('#zw-date').fill('1991-05-15');
   assert.equal(await select.isVisible(),false);
 });
@@ -341,7 +341,47 @@ test('late Zi same day refers to the date after daylight saving correction',asyn
   for(const match of [/扣除夏令時間後/,/daylight saving/i,/waktu musim panas/i]){
     const hint=await p.locator('#ziwei-result .hint').first().innerText();
     assert.match(hint,match);
-    assert.match(hint,/1979-07-14/);
+    assert.match(hint,/[：:] *1979-07-14[。.]$/);
     await p.locator('#lang-toggle').click();
   }
+});
+
+test('E.7 corrected Taipei date and punctuation follow all three languages',async t=>{
+  const p=await page();t.after(()=>p.close());
+  await ziweiPlace(p,'tw',0);
+  await p.locator('#zw-settings summary').click();
+  await p.locator('#zw-late-same').check();
+  await ziweiChart(p,'1979-07-15','00:30');
+  for(const pattern of [/真太陽時.*：1979-07-14。$/,/true solar time.*: 1979-07-14\.$/i,/waktu matahari sejati.*: 1979-07-14\.$/i]){
+    assert.match(await p.locator('#ziwei-result .hint').first().innerText(),pattern);
+    await p.locator('#lang-toggle').click();
+  }
+});
+
+test('E.7 solar time controls New Year selector; impossible dates do not escape render',async t=>{
+  const p=await page(320);t.after(()=>p.close());
+  await ziweiPlace(p,'tw',0);
+  await p.evaluate(()=>ensureZiweiEngine().then(()=>true));
+  await p.locator('#zw-settings summary').click();
+  const select=p.locator('#zw-sihua');
+  await p.locator('#zw-date').fill('1990-01-26');
+  await p.locator('#zw-hour').fill('23:00'); // Taipei 22:54, still the previous Zi Wei year
+  assert.ok(await select.isHidden());
+  await p.locator('#zw-hour').fill('23:15');
+  assert.ok(await select.isVisible());
+  await select.selectOption('GYWTX');
+  assert.match(await p.locator('#zw-sihua-note').innerText(),/部分北派／飛星另說/);
+  await p.locator('#zw-date').fill('1992-02-04');
+  await select.selectOption('ren-tianfu');
+  assert.match(await p.locator('#zw-sihua-note').innerText(),/《全書》／中州派/);
+  // A native date control often sanitizes bad input to an empty string.
+  await p.evaluate(()=>{
+    const date=document.getElementById('zw-date');
+    date.type='text';date.value='1990-02-30';
+    renderZwSihua();
+  });
+  assert.ok(await select.isHidden());
+  await ziweiPlace(p,'');
+  await p.evaluate(()=>renderZwSihua());
+  assert.ok(await select.isHidden());
 });

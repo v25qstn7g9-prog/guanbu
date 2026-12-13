@@ -229,8 +229,8 @@ export const SCHOOL_OPTIONS = {
     { value: 'GYWYT', label: '阳武阴同', desc: '默认 · 与 iztro / 主流一致' },
     { value: 'GYWTY', label: '阳武同阴', desc: '科忌互换说' },
     { value: 'GYWFT', label: '阳武府同' },
-    { value: 'GYWFX', label: '阳武府相' },
-    { value: 'GYWTX', label: '阳武同相' },
+    { value: 'GYWFX', label: '阳武府相', desc: '另说表' },
+    { value: 'GYWTX', label: '阳武同相', desc: '部分北派／飞星另说' },
   ],
   tianmaSchool: [
     { value: 'year-branch', label: '依据年支', desc: '默认 · 年支起天马' },

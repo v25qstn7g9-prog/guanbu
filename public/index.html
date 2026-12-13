@@ -963,25 +963,28 @@ function renderZwCities(keepCity){
 }
 document.getElementById('zw-country').addEventListener('change', () => renderZwCities(''));
 Object.assign(dict.zh,{
-  zw_sources:{GYWYT:'《全集》表', GYWTY:'科忌互換', GYWFT:'中州派', GYWFX:'陽武府相異表', GYWTX:'北派', 'ren-zuofu':'《全集》表', 'ren-tianfu':'中州派'},
+  zw_sources:{GYWYT:'《全集》表', GYWTY:'科忌互換', GYWFT:'中州派', GYWFX:'陽武府相另說表', GYWTX:'部分北派／飛星另說', 'ren-zuofu':'《全集》表', 'ren-tianfu':'《全書》／中州派'},
   gengYearSihua:'庚年四化',renYearSihua:'壬年四化',zw_default:'預設',
   zw_geng_note:'太陽化祿、武曲化權。選擇化科、化忌後重新排盤。',
   zw_ren_note:'天梁化祿、紫微化權、武曲化忌。選擇化科後重新排盤。',
-  zw_same_dst:'紫微以隔天子時排盤。八字日柱的「當天」指扣除夏令時間後的日期',
+  zw_same_dst:'紫微以隔天子時排盤。八字日柱的「當天」指扣除夏令時間後的日期：',
+  zw_same_tst:'紫微以隔天子時排盤。八字日柱採用真太陽時校正後的日期：', zw_sentence_end:'。',
 });
 Object.assign(dict.en,{
-  zw_sources:{GYWYT:'Quanji table', GYWTY:'Ke and Ji reversed', GYWFT:'Zhongzhou school', GYWFX:'Alternative table', GYWTX:'Northern school', 'ren-zuofu':'Quanji table', 'ren-tianfu':'Zhongzhou school'},
+  zw_sources:{GYWYT:'Quanji table', GYWTY:'Ke and Ji reversed', GYWFT:'Zhongzhou school', GYWFX:'Alternative table', GYWTX:'Variant in some Northern / Flying Star traditions', 'ren-zuofu':'Quanji table', 'ren-tianfu':'Quanshu / Zhongzhou school'},
   gengYearSihua:'Geng year transformations',renYearSihua:'Ren year transformations',zw_default:'Default',
   zw_geng_note:'Taiyang Lu and Wuqu Quan stay fixed. Choose Ke and Ji, then recalculate.',
   zw_ren_note:'Tianliang Lu, Ziwei Quan and Wuqu Ji stay fixed. Choose Ke, then recalculate.',
-  zw_same_dst:'Zi Wei uses the next day. The BaZi day pillar uses the date after subtracting daylight saving time',
+  zw_same_dst:'Zi Wei uses the next day. The BaZi day pillar uses the date after subtracting daylight saving time: ',
+  zw_same_tst:'Zi Wei uses the next day. The BaZi day pillar uses the date in true solar time: ', zw_sentence_end:'.',
 });
 Object.assign(dict.id,{
-  zw_sources:{GYWYT:'Tabel Quanji', GYWTY:'Ke dan Ji ditukar', GYWFT:'Aliran Zhongzhou', GYWFX:'Tabel alternatif', GYWTX:'Aliran Utara', 'ren-zuofu':'Tabel Quanji', 'ren-tianfu':'Aliran Zhongzhou'},
+  zw_sources:{GYWYT:'Tabel Quanji', GYWTY:'Ke dan Ji ditukar', GYWFT:'Aliran Zhongzhou', GYWFX:'Tabel alternatif', GYWTX:'Varian sebagian aliran Utara / Bintang Terbang', 'ren-zuofu':'Tabel Quanji', 'ren-tianfu':'Quanshu / Aliran Zhongzhou'},
   gengYearSihua:'Transformasi tahun Geng',renYearSihua:'Transformasi tahun Ren',zw_default:'Bawaan',
   zw_geng_note:'Taiyang Lu dan Wuqu Quan tetap. Pilih Ke dan Ji, lalu hitung ulang.',
   zw_ren_note:'Tianliang Lu, Ziwei Quan dan Wuqu Ji tetap. Pilih Ke, lalu hitung ulang.',
-  zw_same_dst:'Zi Wei memakai hari berikutnya. Pilar hari BaZi memakai tanggal setelah pengurangan waktu musim panas',
+  zw_same_dst:'Zi Wei memakai hari berikutnya. Pilar hari BaZi memakai tanggal setelah pengurangan waktu musim panas: ',
+  zw_same_tst:'Zi Wei memakai hari berikutnya. Pilar hari BaZi memakai tanggal dalam waktu matahari sejati: ', zw_sentence_end:'.',
 });
 // 預設套用語言
 applyLang(currentLang);
@@ -1319,9 +1322,17 @@ function renderZwSihua(){
   const country=document.getElementById('zw-country').value;
   const place=country?zwFindPlace(country,document.getElementById('zw-city').value):null;
   if(!window.GuanbuZiwei || !date || !time || (country&&!place))return;
-  const {birth}=zwChartTime(date,time,place);
-  if(birth.date<'1900-01-01'||birth.date>'2100-12-31')return;
-  const options=GuanbuZiwei.sihuaOptions({...birth,gender:document.getElementById('zw-gender').value});
+  const gender=document.getElementById('zw-gender').value;
+  let options;
+  try{
+    // Validate before time conversion can normalize an impossible calendar date.
+    GuanbuZiwei.validateBirth({date,time,gender});
+    const {birth}=zwChartTime(date,time,place);
+    options=GuanbuZiwei.sihuaOptions({...birth,gender});
+  }catch(error){
+    if(/^invalid (date|time|gender):/.test(error.message))return;
+    throw error;
+  }
   if(!options)return;
   const {key,stars}=options, geng=key==='gengYearSihua', labels=dict[currentLang];
   field.querySelector('label').textContent=labels[key];
@@ -1489,8 +1500,8 @@ onRitual('ziwei-btn','ziwei', async () => {
     html+='<div class="smart-chip"><span>'+uiText('zw_current')+'</span><strong>'+c.currentAge+uiText('age_unit')+(cur?' · '+cur.startAge+'–'+cur.endAge+uiText('age_unit'):'')+'</strong></div></div>';
     if((adjusted?.time||timeVal).startsWith('23:')){
       const hint=tst?'zw_late_zi_tst':z.standard?'zw_late_zi_dst':'zw_late_zi';
-      const message=lateZiSameDay&&z.standard
-        ?uiText('zw_same_dst')+' '+esc(z.standard.date)
+      const message=lateZiSameDay&&adjusted
+        ?uiText(tst?'zw_same_tst':'zw_same_dst')+esc(adjusted.date)+uiText('zw_sentence_end')
         :uiText(lateZiSameDay?'zw_same_hint':hint);
       html+='<div class="hint">'+message+'</div>';
     }else if(tst&&tst.date!==dateVal) html+='<div class="hint">'+uiText('zw_tst_shift')+'</div>';

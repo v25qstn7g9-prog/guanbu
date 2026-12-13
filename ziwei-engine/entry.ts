@@ -91,7 +91,8 @@ export function buildChart(input: ClockBirth): GuanbuZiweiResult {
   const options = variants[STEMS[chart.lunarInfo.yearStem]]?.stars;
   const code = input.sihua;
   const selected = code && options?.[code];
-  if (Array.isArray(selected) && selected[2] !== SI_HUA_TABLE[chart.lunarInfo.yearStem][2]) {
+  const defaults = SI_HUA_TABLE[chart.lunarInfo.yearStem];
+  if (Array.isArray(selected) && (selected[2] !== defaults[2] || selected[3] !== defaults[3])) {
     const [, , ke, ji] = selected;
     for (const palace of chart.palaces) {
       for (const star of palace.stars) {
