@@ -13,9 +13,17 @@ declare module 'lunar-javascript' {
     getDayZhi(): string;
     /** 换算成公历(2026-08-05 补声明:lib/ziwei/share.ts 早在用，只是从前靠 as any 绕过) */
     getSolar(): Solar;
+    getEightChar(): {
+      setSect(sect: 1 | 2): void;
+      getYear(): string;
+      getMonth(): string;
+      getDay(): string;
+      getTime(): string;
+    };
   }
 
   class Solar {
+    static fromYmdHms(year: number, month: number, day: number, hour: number, minute: number, second: number): Solar;
     static fromYmd(year: number, month: number, day: number): Solar;
     getLunar(): Lunar;
     getYear(): number;

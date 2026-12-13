@@ -7,6 +7,7 @@ export interface ClockBirth {
   date: string;   // YYYY-MM-DD (Gregorian)
   time: string;   // HH:MM (local clock)
   gender: 'M' | 'F';
+  lateZiSameDay?: boolean;
 }
 
 export interface GuanbuZiweiPattern {
@@ -59,7 +60,7 @@ export function buildChart(input: ClockBirth): GuanbuZiweiResult {
     year, month, day, hour,
     gender: input.gender === 'F' ? 'female' : 'male',
     origInput: { year: Number(input.date.slice(0, 4)), month: Number(input.date.slice(5, 7)), day: Number(input.date.slice(8, 10)), clockHour, clockMinute },
-  });
+  }, { lateZiSameDay: input.lateZiSameDay });
   // 保留上游已算出的成立條件、破格警示與出處，不只留名稱
   const patterns = detectPatterns(chart).map(p => ({
     name: p.name, level: p.level, palaces: p.palaces, description: p.description,
