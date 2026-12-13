@@ -140,3 +140,127 @@ test('source review screenshots cover eight reviewed and one unreviewed hexagram
  const out=path.join(__dirname,'../test-artifacts/source-review');fs.mkdirSync(out,{recursive:true});
  for(const width of [375,430,1280]){const p=await page(width);try{for(const lang of ['zh','en','id']){for(const n of [24,26,32,34,37,39,40,42,1]){await castNumbers(p,n);await p.waitForFunction(()=>!document.querySelector('#yijing-result .oracle .thinking'));const f=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.equal(f,0,`${width}/${lang}/${n} page overflow`);const clipped=await p.locator('#yijing-result .meta-row,#yijing-result .hex-detail').evaluateAll(a=>a.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent));assert.deepEqual(clipped,[],`${width}/${lang}/${n} content overflow`);await p.screenshot({path:path.join(out,`${width}-${lang}-${n}.png`),fullPage:true});}if(lang!=='id')await p.locator('#lang-toggle').click();}}finally{await p.close();}}
 });
+
+for(const [date,time,expected] of [
+  ['1999-02-11','12:00','己卯 丙寅 甲午 庚午'],
+  ['2026-12-07','11:30','丙午 庚子 乙卯 壬午'],
+]){
+  test('A2 AI facts use solar pillars '+date,async t=>{
+    const p=await page();t.after(()=>p.close());
+    await p.clock.setFixedTime(new Date('2026-12-13T12:00:00Z'));
+    const request=p.waitForRequest('**/ask');
+    await ziweiChart(p,date,time);
+    assert.equal((await request).postDataJSON().facts.FourPillars,expected);
+  });
+}
+
+test('A3 Taiwan standard time without a birthplace',async t=>{
+  const p=await page();t.after(()=>p.close());
+  for(const [date,hour] of [['1979-07-15',4],['1975-06-01',4],['1980-07-15',5]]){
+    await ziweiChart(p,date,'09:30');
+    assert.equal(await p.evaluate(d=>buildZiweiReading(GuanbuZiwei,d,'09:30','M',null).c.birthInfo.hour,date),hour,date);
+    const meta=await p.locator('.zw-meta').innerText();
+    assert.match(meta,hour===4?/09:30 · 辰時/:/09:30 · 巳時/);
+    assert.equal(meta.includes('已扣夏令時間 1 小時'),hour===4);
+    if(hour===4)assert.equal(await p.locator('.smart-chip:has([data-ui-key="zw_dst"]) strong').innerText(),'08:30');
+  }
+});
+
+test('A4 year and Life Palace Na Yin',async t=>{
+  const p=await page();t.after(()=>p.close());
+  await ziweiChart(p,'1984-06-15','10:00');
+  const center=await p.locator('.zw-center').innerText();
+  assert.match(center,/年納音: 海中金/);
+  assert.match(center,/命宮納音: 澗下水/);
+  assert.match(await p.locator('.zw-meta').innerText(),/水二局/);
+});
+
+test('B1 late Zi setting reaches AI facts',async t=>{
+  const p=await page();t.after(()=>p.close());
+  await p.locator('[data-t=ziwei]').click();
+  assert.equal(await p.locator('#zw-settings summary').count(),1);
+  await p.locator('#zw-settings summary').click();
+  const option=p.getByLabel('晚子時日柱算當天');
+  assert.equal(await option.isChecked(),false);
+  const defaultRequest=p.waitForRequest('**/ask');
+  await ziweiChart(p,'1990-05-15','23:30');
+  assert.equal((await defaultRequest).postDataJSON().facts.FourPillars,'庚午 辛巳 辛巳 戊子');
+  assert.equal(await p.locator('[data-ui-key="zw_late_zi"]').count(),1);
+  await option.check();
+  const request=p.waitForRequest('**/ask');
+  await ziweiChart(p,'1990-05-15','23:30');
+  assert.equal((await request).postDataJSON().facts.FourPillars,'庚午 辛巳 庚辰 戊子');
+  assert.equal(await p.locator('[data-ui-key="zw_same_hint"]').innerText(),'紫微以隔天子時排盤，八字日柱算當天。');
+  await p.locator('[data-clear=ziwei]').click();
+  assert.equal(await p.locator('#zw-late-same').isChecked(),false);
+});
+
+test('B2 different year boundaries and mobile layout',async t=>{
+  const p=await page();t.after(()=>p.close());
+  await ziweiChart(p,'1999-02-11','12:00');
+  const center=await p.locator('.zw-center').innerText();
+  assert.match(await p.locator('#ziwei-result').innerText(),/紫微年以正月初一換年，八字年柱以立春換年/);
+  assert.match(center,/紫微年: 戊寅/);
+  assert.match(center,/八字年柱: 己卯/);
+  await p.locator('#zw-settings summary').click();
+  for(const lang of ['zh','en','id']){
+    if(lang!=='zh')await p.locator('#lang-toggle').click();
+    assert.equal(await p.locator('#zw-settings summary').innerText(),{zh:'排盤設定',en:'Chart settings',id:'Pengaturan bagan'}[lang]);
+    assert.doesNotMatch(await p.locator('.zw-center').innerText(),/undefined/);
+    if(lang==='id'){
+      assert.match(await p.locator('.zw-center').innerText(),/Istana Diri:[\s\S]*Na Yin Istana Diri:/);
+      assert.doesNotMatch(await p.locator('#ziwei-result').innerText(),/Istana Kehidupan/);
+    }
+    for(const width of [320,375,430]){
+      await p.setViewportSize({width,height:900});
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),lang+width);
+      assert.ok(await p.locator('.zw-center').evaluate(el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1),lang+width);
+      for(const el of await p.locator('#zw-settings summary,#zw-settings label,#zw-settings input').all()){
+        const box=await el.boundingBox();
+        assert.ok(box.height>=44 && box.width>=44);
+      }
+    }
+  }
+});
+
+test('A1 Taipei true solar time moves 20:00 before Li Chun',async t=>{
+  const p=await page();t.after(()=>p.close());
+  await ziweiPlace(p,'tw',0);
+  const request=p.waitForRequest('**/ask');
+  await ziweiChart(p,'2004-02-04','20:00');
+  const {facts}=(await request).postDataJSON();
+  assert.equal(facts.TrueSolarTime,'2004-02-04 19:52');
+  assert.equal(await p.locator('.smart-chip:has([data-ui-key="zw_tst"]) strong').innerText(),'19:52');
+  assert.equal(facts.FourPillars,'癸未 乙丑 癸丑 壬戌');
+});
+
+test('B1 checkbox keeps a small visible square inside the touch target',async t=>{
+  const p=await page();t.after(()=>p.close());
+  await p.locator('[data-t=ziwei]').click();
+  await p.locator('#zw-settings summary').click();
+  const input=p.locator('#zw-late-same');
+  const square=await input.evaluate(el=>{
+    const box=getComputedStyle(el,'::before');
+    return [getComputedStyle(el).appearance,box.width,box.height];
+  });
+  assert.deepEqual(square,['none','20px','20px']);
+  await input.click({position:{x:3,y:3}});
+  assert.ok(await input.isChecked());
+});
+
+test('A3 Taiwan UTC+9 is standard in 1945 and daylight saving in July 1946',()=>{
+  const {zwTaipeiStandardTime}=require('../public/ziwei-place.js');
+  assert.equal(zwTaipeiStandardTime('1945-07-15','09:30'),null);
+  assert.deepEqual(zwTaipeiStandardTime('1946-07-15','09:30'),{date:'1946-07-15',time:'08:30'});
+});
+
+test('A3 DST crosses midnight before the late Zi rule',async t=>{
+  const p=await page();t.after(()=>p.close());
+  await ziweiChart(p,'1979-07-15','00:30');
+  assert.equal(await p.locator('.smart-chip:has([data-ui-key="zw_dst"]) strong').innerText(),'1979-07-14 23:30');
+  assert.equal(await p.locator('[data-ui-key="zw_late_zi"]').count(),0);
+  for(const pattern of [/扣除夏令時間後/,/daylight saving/i,/waktu musim panas/i]){
+    assert.match(await p.locator('#ziwei-result .hint').first().innerText(),pattern);
+    await p.locator('#lang-toggle').click();
+  }
+});

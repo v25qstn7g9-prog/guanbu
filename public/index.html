@@ -199,6 +199,15 @@
   .hex-detail-head span{color:var(--sub);font-size:13px;font-weight:400;margin-left:4px;}
   .hex-detail p{margin:6px 0;color:var(--text);font-size:14px;line-height:1.7;overflow-wrap:anywhere;}
   .hex-detail p b{display:inline-block;margin-right:6px;color:#E8D4F5;font-size:13px;font-weight:600;}
+  #zw-settings{margin-bottom:12px;color:var(--sub);font-size:16px;}
+  #zw-settings summary,#zw-settings label{min-height:44px;cursor:pointer;}
+  #zw-settings summary{line-height:44px;color:var(--violet);}
+  #zw-settings label{display:flex;align-items:center;gap:8px;}
+  #zw-settings input{-webkit-appearance:none;appearance:none;display:grid;place-items:center;flex:none;
+    width:44px;height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--violet);font-size:16px;cursor:pointer;}
+  #zw-settings input::before{content:"";grid-area:1/1;box-sizing:border-box;width:20px;height:20px;border:2px solid currentColor;border-radius:4px;}
+  #zw-settings input:checked::after{content:"";grid-area:1/1;width:5px;height:10px;border:solid currentColor;
+    border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg);}
   .zw-place-hint{margin:-4px 0 12px;}
   .zw-explain .zw-ex-palace{border-top:1px solid var(--panel-border);}
   .zw-explain .hint{margin:0 0 8px;}
@@ -418,7 +427,11 @@
       <div class="field"><label for="zw-country" i18n="lbl_zw_country">出生國家（可不選）</label><select class="select" id="zw-country"></select></div>
       <div class="field"><label for="zw-city" i18n="lbl_zw_city">出生城市</label><select class="select" id="zw-city" disabled></select></div>
     </div>
-    <div class="hint zw-place-hint" i18n="zw_place_hint">選了出生地，會用當地經度換算「真太陽時」來排盤，出生在時辰交界附近會更準。不選就照鐘錶時間排。</div>
+    <div class="hint zw-place-hint" i18n="zw_place_hint">選出生地用真太陽時。未選時用台灣標準時間，扣除夏令時間。</div>
+    <details id="zw-settings">
+      <summary i18n="zw_settings">排盤設定</summary>
+      <label><input type="checkbox" id="zw-late-same"/><span i18n="zw_same_day">晚子時日柱算當天</span></label>
+    </details>
     <button class="btn main-action" id="ziwei-btn" style="background:var(--violet);color:#F3EAF9;" i18n="btn_ziwei">排盤</button>
     <button type="button" class="btn secondary clear-action" data-clear="ziwei" i18n="btn_clear_panel" hidden>清除重來</button>
     <div id="ziwei-result"><div class="empty" i18n="empty_ziwei">輸入出生資料<br/>按下排盤，起出你的十二宮命盤</div></div>
@@ -431,7 +444,7 @@
 <script src="yijing-hexagrams.js"></script>
 <script src="yijing-evidence.js"></script>
 <script src="ziwei-terms.js"></script>
-<script src="ziwei-place.js"></script>
+<script src="ziwei-place.js?v=20261213"></script>
 <script src="ziwei-explain.js"></script>
 <script>
 // ---------------- i18n 三語完整對照表 ----------------
@@ -463,7 +476,7 @@ const dict = {
     // 動態介面補充標籤
     hex_orig: "本卦", hex_change: "之卦", label_now: "本卦", label_moving: "有變化", label_after: "之卦", label_none: "沒有",
     rune_labels: ['現況','阻力','建議'], rune_single: '指引',
-    daily_energy: "能量", lunar: "農曆", zw_hour_suffix: "時", zw_bureau: "五行局", zw_current: "虛歲／大限", zw_empty: "空宮", zw_life: "命宮", zw_body: "身宮", zw_year: "生年", zw_nayin: "納音", zw_element_suffix: "行", zw_direction: "大限方向", zw_forward: "順行", zw_backward: "逆行", zw_four: "生年四化", zw_current_daxian: "目前大限", zw_v3_hint: "v3.0 已加入十四主星、四化與大限框架。農曆日期採瀏覽器 Chinese Calendar，閏月與少數流派差異仍可能造成排盤差異。", zw_hint: "已完成農曆日期、時辰、命宮與身宮定位。主星、四化與大限尚未納入，因此不將此版本標示為完整星曜命盤。", zw_center_title: "觀卜 · 紫微命盤", zw_body: "身宮在", zw_daxian: "現走大限", zw_err_date: "請先輸入完整的出生日期與時間"
+    daily_energy: "能量", lunar: "農曆", zw_hour_suffix: "時", zw_bureau: "五行局", zw_current: "虛歲／大限", zw_empty: "空宮", zw_life: "命宮", zw_body: "身宮", zw_year: "紫微年", zw_bazi_year: "八字年柱", zw_year_nayin: "年納音", zw_life_nayin: "命宮納音", zw_settings: "排盤設定", zw_same_day: "晚子時日柱算當天", zw_dst: "已扣夏令時間 1 小時", zw_same_hint: "紫微以隔天子時排盤，八字日柱算當天。", zw_direction: "大限方向", zw_forward: "順行", zw_backward: "逆行", zw_four: "生年四化", zw_current_daxian: "目前大限", zw_v3_hint: "v3.0 已加入十四主星、四化與大限框架。農曆日期採瀏覽器 Chinese Calendar，閏月與少數流派差異仍可能造成排盤差異。", zw_hint: "已完成農曆日期、時辰、命宮與身宮定位。主星、四化與大限尚未納入，因此不將此版本標示為完整星曜命盤。", zw_center_title: "觀卜 · 紫微命盤", zw_body: "身宮在", zw_daxian: "現走大限", zw_err_date: "請先輸入完整的出生日期與時間"
   },
   en: {
     btn_lang: "English",
@@ -488,7 +501,7 @@ const dict = {
     hints: ["The sage is reading the signs for you...", "The sage is tracing the current currents of fortune...", "The sage is weighing a gentle piece of advice..."],
     hex_orig: "Original", hex_change: "Transformed", label_now: "Original", label_moving: "Changing", label_after: "Changed", label_none: "None",
     rune_labels: ['Current Status','Obstacle','Advice'], rune_single: 'Guidance',
-    daily_energy: "Energy", lunar: "Lunar", zw_hour_suffix: " hour", zw_bureau: "Five-Element Bureau", zw_current: "Age / Decadal", zw_empty: "Empty", zw_life: "Life Palace", zw_body: "Body Palace", zw_year: "Year Pillar", zw_nayin: "Na Yin", zw_element_suffix: " element", zw_direction: "Decadal Direction", zw_forward: "Forward", zw_backward: "Reverse", zw_four: "Birth-Year Transformations", zw_current_daxian: "Current Decadal", zw_v3_hint: "v3.0 adds the 14 main stars, four transformations and decadal-cycle framework. Lunar dates use the browser Chinese Calendar; leap-month and school-specific conventions may differ.", zw_hint: "Lunar date, time branch, Life Palace and Body Palace have been calculated. Major stars, transformations and decadal cycles are not yet included, so this is not a full star chart.", zw_center_title: "Guanbu · Zi Wei Chart", zw_body: "Body Palace at", zw_daxian: "Current Decadal", zw_err_date: "Please enter complete birth date and time"
+    daily_energy: "Energy", lunar: "Lunar", zw_hour_suffix: " hour", zw_bureau: "Five-Element Bureau", zw_current: "Age / Decadal", zw_empty: "Empty", zw_life: "Life Palace", zw_body: "Body Palace", zw_year: "Zi Wei year", zw_bazi_year: "BaZi year pillar", zw_year_nayin: "Year Na Yin", zw_life_nayin: "Life Palace Na Yin", zw_settings: "Chart settings", zw_same_day: "Keep the same BaZi day pillar at 23:00–23:59", zw_dst: "DST adjusted (−1 hour)", zw_same_hint: "Zi Wei uses the next day. The BaZi day pillar stays on the same day.", zw_direction: "Decadal Direction", zw_forward: "Forward", zw_backward: "Reverse", zw_four: "Birth-Year Transformations", zw_current_daxian: "Current Decadal", zw_v3_hint: "v3.0 adds the 14 main stars, four transformations and decadal-cycle framework. Lunar dates use the browser Chinese Calendar; leap-month and school-specific conventions may differ.", zw_hint: "Lunar date, time branch, Life Palace and Body Palace have been calculated. Major stars, transformations and decadal cycles are not yet included, so this is not a full star chart.", zw_center_title: "Guanbu · Zi Wei Chart", zw_body: "Body Palace at", zw_daxian: "Current Decadal", zw_err_date: "Please enter complete birth date and time"
   },
   id: {
     btn_lang: "Bahasa Indonesia",
@@ -513,7 +526,7 @@ const dict = {
     hints: ["Sang Resi sedang membaca makna di balik simbol ini...", "Sang Resi sedang menelusuri arus keberuntungan saat ini...", "Sang Resi sedang menyusun sepatah saran yang lembut..."],
     hex_orig: "Asli", hex_change: "Berubah", label_now: "Asli", label_moving: "Berubah", label_after: "Perubahan", label_none: "Tidak Ada",
     rune_labels: ['Status Saat Ini','Hambatan','Saran'], rune_single: 'Panduan',
-    zw_center_title: "Guanbu · Bagan Zi Wei", zw_body: "Istana Tubuh di", zw_daxian: "Dekade Ini", zw_err_date: "Harap masukkan tanggal dan waktu lahir lengkap", daily_energy: "Energi", lunar: "Lunar", zw_hour_suffix: " jam", zw_bureau: "Biro Lima Unsur", zw_current: "Usia / Dekade", zw_empty: "Kosong", zw_life: "Istana Kehidupan", zw_body: "Istana Tubuh", zw_year: "Pilar Tahun", zw_nayin: "Na Yin", zw_element_suffix: "", zw_direction: "Arah Dekade", zw_forward: "Maju", zw_backward: "Mundur", zw_four: "Transformasi Tahun Lahir", zw_current_daxian: "Dekade Saat Ini", zw_v3_hint: "v3.0 menambahkan 14 bintang utama, empat transformasi, dan kerangka siklus dekade. Tanggal lunar memakai Chinese Calendar browser; aturan bulan kabisat dan aliran tradisi tertentu dapat berbeda.", zw_hint: "Tanggal lunar, cabang waktu, Istana Kehidupan dan Istana Tubuh telah dihitung. Bintang utama, transformasi dan siklus dekade belum dimasukkan, jadi ini bukan bagan bintang lengkap.",
+    zw_center_title: "Guanbu · Bagan Zi Wei", zw_body: "Istana Tubuh di", zw_daxian: "Dekade Ini", zw_err_date: "Harap masukkan tanggal dan waktu lahir lengkap", daily_energy: "Energi", lunar: "Lunar", zw_hour_suffix: " jam", zw_bureau: "Biro Lima Unsur", zw_current: "Usia / Dekade", zw_empty: "Kosong", zw_life: "Istana Diri", zw_body: "Istana Tubuh", zw_year: "Tahun Zi Wei", zw_bazi_year: "Pilar tahun BaZi", zw_year_nayin: "Na Yin tahun", zw_life_nayin: "Na Yin Istana Diri", zw_settings: "Pengaturan bagan", zw_same_day: "Gunakan pilar hari BaZi yang sama pada 23.00–23.59", zw_dst: "Waktu musim panas dikurangi 1 jam", zw_same_hint: "Zi Wei memakai hari berikutnya. Pilar hari BaZi tetap pada hari yang sama.", zw_direction: "Arah Dekade", zw_forward: "Maju", zw_backward: "Mundur", zw_four: "Transformasi Tahun Lahir", zw_current_daxian: "Dekade Saat Ini", zw_v3_hint: "v3.0 menambahkan 14 bintang utama, empat transformasi, dan kerangka siklus dekade. Tanggal lunar memakai Chinese Calendar browser; aturan bulan kabisat dan aliran tradisi tertentu dapat berbeda.", zw_hint: "Tanggal lunar, cabang waktu, Istana Diri dan Istana Tubuh telah dihitung. Bintang utama, transformasi dan siklus dekade belum dimasukkan, jadi ini bukan bagan bintang lengkap.",
 
   }
 };
@@ -642,7 +655,11 @@ const PANEL_RESET = {
   tarot:{inputs:['tarot-question'], selects:{'tarot-mode':'1'}},
   runes:{inputs:['runes-question'], selects:{'runes-mode':'1'}},
   daily:{inputs:['daily-birth']},
-  ziwei:{inputs:['zw-date','zw-hour'], selects:{'zw-gender':'M','zw-country':''}, after:()=>renderZwPlaces()},
+  ziwei:{inputs:['zw-date','zw-hour'], selects:{'zw-gender':'M','zw-country':''}, after:()=>{
+    document.getElementById('zw-late-same').checked=false;
+    document.getElementById('zw-settings').open=false;
+    renderZwPlaces();
+  }},
 };
 function setClearVisible(kind, visible){
   const b = document.querySelector(`[data-clear="${kind}"]`);
@@ -912,13 +929,13 @@ Object.assign(dict.id, {zw_err_year:'Bagan hanya bisa dibuat untuk kelahiran tah
 Object.assign(dict.zh, {btn_clear_panel:'清除重來'});
 Object.assign(dict.en, {btn_clear_panel:'Clear and start over'});
 Object.assign(dict.id, {btn_clear_panel:'Hapus dan mulai lagi'});
-Object.assign(dict.zh, {zw_engine_error:'紫微排盤引擎載入失敗，請確認網路後再試一次', zw_leap:'閏', zw_late_zi:'出生時間在 23 點後，依子時換日規則以隔天子時排盤', zw_mingzhu:'命主', zw_shenzhu:'身主', zw_patterns:'格局', zw_engine_hint:'排盤引擎：Renhuai123/ziwei-doushu（MIT 授權，以 iztro 為核心，亮度依《紫微斗數全書》）。採農曆正月初一換年；有選出生地時，依當地經度與均時差換算真太陽時（含當年夏令時間）；沒選就照鐘錶時間排盤。'});
-Object.assign(dict.en, {zw_engine_error:'The Zi Wei chart engine could not load. Check your connection and try again.', zw_leap:'Leap ', zw_late_zi:'Born after 23:00, so the chart uses the next day\'s Zi hour.', zw_mingzhu:'Life Star', zw_shenzhu:'Body Star', zw_patterns:'Patterns', zw_engine_hint:'Chart engine: Renhuai123/ziwei-doushu (MIT licence, built on iztro; star brightness follows the Zi Wei Dou Shu Quanshu). The year changes at Lunar New Year. If you choose a birthplace, the hour uses true solar time from its longitude and the equation of time (daylight saving included); otherwise the clock time is used.'});
-Object.assign(dict.id, {zw_engine_error:'Mesin bagan Zi Wei gagal dimuat. Periksa koneksi lalu coba lagi.', zw_leap:'Kabisat ', zw_late_zi:'Lahir setelah pukul 23.00, jadi bagan memakai jam Zi hari berikutnya.', zw_mingzhu:'Bintang Kehidupan', zw_shenzhu:'Bintang Tubuh', zw_patterns:'Pola', zw_engine_hint:'Mesin bagan: Renhuai123/ziwei-doushu (lisensi MIT, berbasis iztro; tingkat kecerahan bintang mengikuti Zi Wei Dou Shu Quanshu). Tahun berganti pada Tahun Baru Imlek. Jika tempat lahir dipilih, jam memakai waktu matahari sejati dari garis bujur dan persamaan waktu (termasuk waktu musim panas); jika tidak, dipakai jam biasa.'});
+Object.assign(dict.zh, {zw_engine_error:'紫微排盤引擎載入失敗，請確認網路後再試一次', zw_leap:'閏', zw_late_zi:'出生時間在 23 點後，依子時換日規則以隔天子時排盤', zw_mingzhu:'命主', zw_shenzhu:'身主', zw_patterns:'格局', zw_engine_hint:'排盤引擎：Renhuai123/ziwei-doushu（MIT 授權，以 iztro 為核心，亮度依《紫微斗數全書》）。紫微年以正月初一換年，八字年柱以立春換年。'});
+Object.assign(dict.en, {zw_engine_error:'The Zi Wei chart engine could not load. Check your connection and try again.', zw_leap:'Leap ', zw_late_zi:'Born after 23:00, so the chart uses the next day\'s Zi hour.', zw_mingzhu:'Life Star', zw_shenzhu:'Body Star', zw_patterns:'Patterns', zw_engine_hint:'Chart engine: Renhuai123/ziwei-doushu (MIT licence, built on iztro; star brightness follows the Zi Wei Dou Shu Quanshu). The Zi Wei year changes at Lunar New Year. The BaZi year pillar changes at Li Chun (Start of Spring).'});
+Object.assign(dict.id, {zw_engine_error:'Mesin bagan Zi Wei gagal dimuat. Periksa koneksi lalu coba lagi.', zw_leap:'Kabisat ', zw_late_zi:'Lahir setelah pukul 23.00, jadi bagan memakai jam Zi hari berikutnya.', zw_mingzhu:'Bintang Kehidupan', zw_shenzhu:'Bintang Tubuh', zw_patterns:'Pola', zw_engine_hint:'Mesin bagan: Renhuai123/ziwei-doushu (lisensi MIT, berbasis iztro; tingkat kecerahan bintang mengikuti Zi Wei Dou Shu Quanshu). Tahun Zi Wei berganti saat Tahun Baru Imlek. Pilar tahun BaZi berganti saat Li Chun (awal musim semi).'});
 ['zw-date','daily-birth'].forEach(id => document.getElementById(id).max = localDateToday());
-Object.assign(dict.zh, ZWX.zh, {lbl_zw_country:'出生國家（可不選）', lbl_zw_city:'出生城市', zw_place_none:'不指定', zw_city_pick:'請選城市', zw_place:'出生地', zw_tst:'真太陽時', zw_err_city:'已選出生國家，請再選出生城市；或把國家改回「不指定」', zw_place_hint:'選了出生地，會用當地經度換算「真太陽時」來排盤，出生在時辰交界附近會更準。不選就照鐘錶時間排。', zw_late_zi_tst:'換算成真太陽時後在 23 點後，依子時換日規則以隔天子時排盤', zw_tst_shift:'換算成真太陽時後跨到另一天，以換算後的日期排盤'});
-Object.assign(dict.en, ZWX.en, {lbl_zw_country:'Birth country (optional)', lbl_zw_city:'Birth city', zw_place_none:'Not specified', zw_city_pick:'Choose a city', zw_place:'Birthplace', zw_tst:'True solar time', zw_err_city:'You chose a birth country. Please also choose a city, or set the country back to "Not specified".', zw_place_hint:'If you choose a birthplace, the chart uses true solar time from its longitude, which is more accurate if you were born near an hour boundary. Leave it blank to use clock time.', zw_late_zi_tst:'In true solar time you were born after 23:00, so the chart uses the next day\'s Zi hour.', zw_tst_shift:'True solar time falls on a different day, so the chart uses that date.'});
-Object.assign(dict.id, ZWX.id, {lbl_zw_country:'Negara lahir (opsional)', lbl_zw_city:'Kota lahir', zw_place_none:'Tidak dipilih', zw_city_pick:'Pilih kota', zw_place:'Tempat lahir', zw_tst:'Waktu matahari sejati', zw_err_city:'Anda memilih negara lahir. Pilih juga kotanya, atau kembalikan negara ke "Tidak dipilih".', zw_place_hint:'Jika tempat lahir dipilih, bagan memakai waktu matahari sejati dari garis bujurnya, lebih akurat bila lahir dekat batas jam. Kosongkan untuk memakai jam biasa.', zw_late_zi_tst:'Menurut waktu matahari sejati Anda lahir setelah pukul 23.00, jadi bagan memakai jam Zi hari berikutnya.', zw_tst_shift:'Waktu matahari sejati jatuh di hari lain, jadi bagan memakai tanggal itu.'});
+Object.assign(dict.zh, ZWX.zh, {zw_late_zi_dst:'扣除夏令時間後落在前一天 23:00–23:59，紫微以隔天子時排盤。', lbl_zw_country:'出生國家（可不選）', lbl_zw_city:'出生城市', zw_place_none:'不指定', zw_city_pick:'請選城市', zw_place:'出生地', zw_tst:'真太陽時', zw_err_city:'已選出生國家，請再選出生城市；或把國家改回「不指定」', zw_place_hint:'選出生地用真太陽時。未選時用台灣標準時間，扣除夏令時間。', zw_late_zi_tst:'換算成真太陽時後在 23 點後，依子時換日規則以隔天子時排盤', zw_tst_shift:'換算成真太陽時後跨到另一天，以換算後的日期排盤'});
+Object.assign(dict.en, ZWX.en, {zw_late_zi_dst:'After subtracting one hour for daylight saving, standard time falls between 23:00 and 23:59 on the previous day. Zi Wei uses the next day’s Zi hour.', lbl_zw_country:'Birth country (optional)', lbl_zw_city:'Birth city', zw_place_none:'Not specified', zw_city_pick:'Choose a city', zw_place:'Birthplace', zw_tst:'True solar time', zw_err_city:'You chose a birth country. Please also choose a city, or set the country back to "Not specified".', zw_place_hint:'Choose a birthplace for true solar time. Otherwise Taiwan standard time applies, excluding daylight saving.', zw_late_zi_tst:'In true solar time you were born after 23:00, so the chart uses the next day\'s Zi hour.', zw_tst_shift:'True solar time falls on a different day, so the chart uses that date.'});
+Object.assign(dict.id, ZWX.id, {zw_late_zi_dst:'Setelah dikurangi satu jam untuk waktu musim panas, waktu standar jatuh pada pukul 23.00–23.59 hari sebelumnya. Zi Wei memakai jam Zi hari berikutnya.', lbl_zw_country:'Negara lahir (opsional)', lbl_zw_city:'Kota lahir', zw_place_none:'Tidak dipilih', zw_city_pick:'Pilih kota', zw_place:'Tempat lahir', zw_tst:'Waktu matahari sejati', zw_err_city:'Anda memilih negara lahir. Pilih juga kotanya, atau kembalikan negara ke "Tidak dipilih".', zw_place_hint:'Pilih tempat lahir untuk waktu matahari sejati. Jika kosong, waktu standar Taiwan digunakan tanpa waktu musim panas.', zw_late_zi_tst:'Menurut waktu matahari sejati Anda lahir setelah pukul 23.00, jadi bagan memakai jam Zi hari berikutnya.', zw_tst_shift:'Waktu matahari sejati jatuh di hari lain, jadi bagan memakai tanggal itu.'});
 // 出生地選單：國家 → 城市（換語言時重畫，保留已選的值）
 function renderZwPlaces(){
   const countryEl = document.getElementById('zw-country');
@@ -1164,7 +1181,7 @@ onRitual('daily-btn','daily', ()=>{
 // ==================== 紫微斗數 ====================
 // 排盤引擎：Renhuai123/ziwei-doushu（MIT，基於 iztro），打包成 ziwei-engine.js，第一次用到紫微才載入。
 // 引擎檔案改版時換這個版本號，避免手機用到快取的舊引擎
-const ZW_ENGINE_VERSION = '20261025';
+const ZW_ENGINE_VERSION = '20261213';
 // 每個檔案各自記住載入中的 Promise：一個失敗時不會讓另一個再被重複加入；載入了但內容不對的 script 會移除
 const scriptLoads = {};
 function loadScriptOnce(src, ready){
@@ -1193,13 +1210,43 @@ document.querySelector('[data-t=ziwei]').addEventListener('click', () => { ensur
 
 const ZW_BRANCHES=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
 const ZW_STEMS=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
-const ZW_NA_YIN={
-  '甲子':'金','乙丑':'金','丙寅':'火','丁卯':'火','戊辰':'木','己巳':'木','庚午':'土','辛未':'土','壬申':'金','癸酉':'金','甲戌':'火','乙亥':'火',
-  '丙子':'水','丁丑':'水','戊寅':'土','己卯':'土','庚辰':'金','辛巳':'金','壬午':'木','癸未':'木','甲申':'水','乙酉':'水','丙戌':'土','丁亥':'土',
-  '戊子':'火','己丑':'火','庚寅':'木','辛卯':'木','壬辰':'水','癸巳':'水','甲午':'金','乙未':'金','丙申':'火','丁酉':'火','戊戌':'木','己亥':'木',
-  '庚子':'土','辛丑':'土','壬寅':'金','癸卯':'金','甲辰':'火','乙巳':'火','丙午':'水','丁未':'水','戊申':'土','己酉':'土','庚戌':'金','辛亥':'金',
-  '壬子':'木','癸丑':'木','甲寅':'水','乙卯':'水','丙辰':'土','丁巳':'土','戊午':'火','己未':'火','庚申':'木','辛酉':'木','壬戌':'水','癸亥':'水'
-};
+const ZW_NA_YIN={};
+for(const [first,second,name,en,id] of [
+  ['甲子','乙丑','海中金','Metal in the sea','Logam di laut'],
+  ['丙寅','丁卯','爐中火','Furnace fire','Api tungku'],
+  ['戊辰','己巳','大林木','Forest wood','Kayu hutan'],
+  ['庚午','辛未','路旁土','Roadside earth','Tanah tepi jalan'],
+  ['壬申','癸酉','劍鋒金','Blade metal','Logam mata pedang'],
+  ['甲戌','乙亥','山頭火','Summit fire','Api puncak gunung'],
+  ['丙子','丁丑','澗下水','Ravine water','Air ngarai'],
+  ['戊寅','己卯','城頭土','City wall earth','Tanah tembok kota'],
+  ['庚辰','辛巳','白蠟金','White wax metal','Logam lilin putih'],
+  ['壬午','癸未','楊柳木','Willow wood','Kayu dedalu'],
+  ['甲申','乙酉','泉中水','Spring water','Air mata air'],
+  ['丙戌','丁亥','屋上土','Roof earth','Tanah atap'],
+  ['戊子','己丑','霹靂火','Lightning fire','Api kilat'],
+  ['庚寅','辛卯','松柏木','Pine and cypress wood','Kayu pinus dan cemara'],
+  ['壬辰','癸巳','長流水','Flowing water','Air mengalir'],
+  ['甲午','乙未','沙中金','Metal in sand','Logam dalam pasir'],
+  ['丙申','丁酉','山下火','Foothill fire','Api kaki gunung'],
+  ['戊戌','己亥','平地木','Lowland wood','Kayu dataran rendah'],
+  ['庚子','辛丑','壁上土','Wall earth','Tanah dinding'],
+  ['壬寅','癸卯','金箔金','Gold leaf','Daun emas'],
+  ['甲辰','乙巳','覆燈火','Lamp fire','Api lampu'],
+  ['丙午','丁未','天河水','Celestial river water','Air sungai langit'],
+  ['戊申','己酉','大驛土','Post road earth','Tanah jalan pos'],
+  ['庚戌','辛亥','釵釧金','Jewelry metal','Logam perhiasan'],
+  ['壬子','癸丑','桑柘木','Mulberry wood','Kayu murbei'],
+  ['甲寅','乙卯','大溪水','River water','Air sungai'],
+  ['丙辰','丁巳','沙中土','Sandy earth','Tanah berpasir'],
+  ['戊午','己未','天上火','Heavenly fire','Api langit'],
+  ['庚申','辛酉','石榴木','Pomegranate wood','Kayu delima'],
+  ['壬戌','癸亥','大海水','Ocean water','Air samudra']
+]){
+  ZW_NA_YIN[first]=ZW_NA_YIN[second]=name;
+  LOCAL_READING_TRANSLATIONS.en[name]=en;
+  LOCAL_READING_TRANSLATIONS.id[name]=id;
+}
 const ZW_SIHUA_ORDER=['禄','权','科','忌'];
 const ZW_STAR_ORDER={major:0,lucky:1,sha:2,minor:3};
 // 引擎輸出簡體，轉成畫面與翻譯表用的正體
@@ -1210,10 +1257,12 @@ function zwInputErrorKey(e){ return /year must be/.test(e?.message||'') ? 'zw_er
 // 有些瀏覽器的時間會帶秒，先去掉；其餘檢查交給引擎的 validateBirth（只有一套規則）
 function zwNormalizeTime(t){ return /^\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(t) ? t.slice(0,5) : t; }
 
-function buildZiweiReading(engine, dateVal, timeVal, gender, place){
+function buildZiweiReading(engine, dateVal, timeVal, gender, place, lateZiSameDay=false){
   // 有出生地就先換成真太陽時，再交給引擎（引擎照樣處理 23 點換日）
   const tst=place?zwTrueSolarTime(dateVal,timeVal,place.longitude,place.timeZone):null;
-  const r=engine.buildChart({date:tst?tst.date:dateVal,time:tst?tst.time:timeVal,gender});
+  const standard=place?null:zwTaipeiStandardTime(dateVal,timeVal);
+  const birth=tst||standard||{date:dateVal,time:timeVal};
+  const r=engine.buildChart({date:birth.date,time:birth.time,gender,lateZiSameDay});
   const c=r.chart;
   const byBranch={}; c.palaces.forEach(p=>{byBranch[p.branch]=p;});
   const ming=byBranch[c.mingGongBranch], shen=byBranch[c.shenGongBranch];
@@ -1222,8 +1271,9 @@ function buildZiweiReading(engine, dateVal, timeVal, gender, place){
   const four=[];
   c.palaces.forEach(p=>p.stars.forEach(s=>{ if(s.siHua) four.push([s.name,s.siHua]); }));
   four.sort((a,b)=>ZW_SIHUA_ORDER.indexOf(a[1])-ZW_SIHUA_ORDER.indexOf(b[1]));
-  const naYin=ZW_NA_YIN[ZW_STEMS[ming.stem]+ZW_BRANCHES[ming.branch]]||'';
-  return {r,c,byBranch,ming,shen,cur,forward,four,naYin,tst};
+  const yearNaYin=ZW_NA_YIN[c.lunarInfo.fourPillars[0]];
+  const lifeNaYin=ZW_NA_YIN[ZW_STEMS[ming.stem]+ZW_BRANCHES[ming.branch]]||'';
+  return {r,c,byBranch,ming,shen,cur,forward,four,yearNaYin,lifeNaYin,tst,standard};
 }
 
 function ziweiStarHTML(s){
@@ -1321,7 +1371,8 @@ onRitual('ziwei-btn','ziwei', async () => {
   try{ engine.validateBirth({date:dateVal,time:timeVal,gender}); }
   catch(e){ resultEl.innerHTML='<div class="empty" role="alert">'+uiText(zwInputErrorKey(e))+'</div>'; return; }
   try{
-    const z=buildZiweiReading(engine,dateVal,timeVal,gender,place), c=z.c, cur=z.cur, tst=z.tst, ai=aiCardPlaceholder('zwx_summary_title');
+    const lateZiSameDay=document.getElementById('zw-late-same').checked;
+    const z=buildZiweiReading(engine,dateVal,timeVal,gender,place,lateZiSameDay), c=z.c, cur=z.cur, tst=z.tst, ai=aiCardPlaceholder('zwx_summary_title');
     const genderLabel=gender==='F'?dict[currentLang].opt_female:dict[currentLang].opt_male;
     const hourBranch=ZW_BRANCHES[c.birthInfo.hour];
     const li=c.lunarInfo, lunarText=li.lunarYear+' / '+(li.isLeapMonth?uiText('zw_leap'):'')+Math.abs(li.lunarMonth)+' / '+li.lunarDay;
@@ -1330,15 +1381,20 @@ onRitual('ziwei-btn','ziwei', async () => {
     html+='<div class="smart-chip"><span>'+uiText('lbl_tob')+'</span><strong>'+esc(timeVal)+' · '+readingText(hourBranch)+uiText('zw_hour_suffix')+'</strong></div>';
     if(tst){
       html+='<div class="smart-chip"><span>'+uiText('zw_place')+'</span><strong>'+readingText(place.country.name[0])+(place.country.cities.length>1?' · '+readingText(place.city[0]):'')+'</strong></div>';
-      html+='<div class="smart-chip"><span>'+uiText('zw_tst')+'</span><strong>'+(tst.date!==dateVal?esc(tst.date)+' ':'')+esc(tst.time)+'</strong></div>';
+    }
+    const adjusted=tst||z.standard;
+    if(adjusted){
+      const stamp=adjusted.date===dateVal?adjusted.time:adjusted.date+' '+adjusted.time;
+      html+='<div class="smart-chip"><span>'+uiText(tst?'zw_tst':'zw_dst')+'</span><strong>'+esc(stamp)+'</strong></div>';
     }
     html+='<div class="smart-chip"><span>'+uiText('lbl_gender')+'</span><strong>'+uiText(gender==='F'?'opt_female':'opt_male')+' · '+readingText(zwTerm(c.yinYangGender))+'</strong></div>';
     html+='<div class="smart-chip"><span>'+uiText('lunar')+'</span><strong>'+lunarText+'</strong></div>';
     html+='<div class="smart-chip"><span>'+uiText('zw_bureau')+'</span><strong>'+readingText(zwTerm(c.wuxingJuName))+'</strong></div>';
     html+='<div class="smart-chip"><span>'+uiText('zw_current')+'</span><strong>'+c.currentAge+uiText('age_unit')+(cur?' · '+cur.startAge+'–'+cur.endAge+uiText('age_unit'):'')+'</strong></div></div>';
-    const usedTime=tst?tst.time:timeVal;
-    if(usedTime.slice(0,2)==='23') html+='<div class="hint">'+uiText(tst?'zw_late_zi_tst':'zw_late_zi')+'</div>';
-    else if(tst&&tst.date!==dateVal) html+='<div class="hint">'+uiText('zw_tst_shift')+'</div>';
+    if((adjusted?.time||timeVal).startsWith('23:')){
+      const hint=tst?'zw_late_zi_tst':z.standard?'zw_late_zi_dst':'zw_late_zi';
+      html+='<div class="hint">'+uiText(lateZiSameDay?'zw_same_hint':hint)+'</div>';
+    }else if(tst&&tst.date!==dateVal) html+='<div class="hint">'+uiText('zw_tst_shift')+'</div>';
     html+='<div class="chart-toolbar"><button type="button" class="btn secondary small" data-chart-zoom aria-pressed="false">'+esc(readingLayoutLabels().zoom)+'</button></div><div class="chart-scroll" tabindex="0" role="region" aria-label="'+esc(readingLayoutLabels().chart)+'"><div class="zw-grid">';
     [5,6,7,8,4,null,null,9,3,null,null,10,2,1,0,11].forEach((b,pos)=>{
       if(b===null){ if(pos===5) html+='<div class="zw-center"><div class="zw-c-title">'+uiText('zw_center_title')+'</div><div class="zw-c-line">'
@@ -1347,7 +1403,9 @@ onRitual('ziwei-btn','ziwei', async () => {
         +uiText('zw_mingzhu')+': '+readingText(zwTerm(c.mingZhu))+'<br/>'
         +uiText('zw_shenzhu')+': '+readingText(zwTerm(c.shenZhu))+'<br/>'
         +uiText('zw_year')+': '+readingText(ZW_STEMS[li.yearStem])+readingText(ZW_BRANCHES[li.yearBranch])+'<br/>'
-        +uiText('zw_nayin')+': '+readingText(z.naYin)+uiText('zw_element_suffix')+'<br/>'
+        +uiText('zw_bazi_year')+': '+readingText(li.fourPillars[0][0])+readingText(li.fourPillars[0][1])+'<br/>'
+        +uiText('zw_year_nayin')+': '+readingText(z.yearNaYin)+'<br/>'
+        +uiText('zw_life_nayin')+': '+readingText(z.lifeNaYin)+'<br/>'
         +uiText('zw_direction')+': '+uiText(z.forward?'zw_forward':'zw_backward')+'</div></div>'; return; }
       const p=z.byBranch[b], isNow=cur&&cur.palaceBranch===b;
       const stars=p.stars.slice().sort((a,b2)=>ZW_STAR_ORDER[a.type]-ZW_STAR_ORDER[b2.type]);
@@ -1361,8 +1419,8 @@ onRitual('ziwei-btn','ziwei', async () => {
     const chartZoom=resultEl.querySelector('[data-chart-zoom]');
     chartZoom.onclick=()=>{const expanded=resultEl.querySelector('.chart-scroll').classList.toggle('expanded');chartZoom.setAttribute('aria-pressed',String(expanded));chartZoom.textContent=readingLayoutLabels()[expanded?'fit':'zoom'];};
     const palaceFact=p=>{const ss=p.stars.filter(s=>s.type!=='minor');return zwTerm(p.name)+'('+ZW_STEMS[p.stem]+ZW_BRANCHES[p.branch]+(p.daXianAge?' '+p.daXianAge[0]+'-'+p.daXianAge[1]:'')+'): '+(ss.length?ss.map(ziweiFactStar).join('、'):'空宮');};
-    const baseFacts={BirthDate:dateVal,BirthTime:timeVal,...(tst?{BirthPlace:place.country.name[0]+' '+place.city[0],TrueSolarTime:tst.date+' '+tst.time}:{}),ChartDate:z.r.chartDate,Gender:genderLabel,YinYang:zwTerm(c.yinYangGender),
-      LunarDate:li.lunarYear+'-'+(li.isLeapMonth?'閏':'')+Math.abs(li.lunarMonth)+'-'+li.lunarDay,FourPillars:(li.fourPillarsLunar||li.fourPillars||[]).join(' '),
+    const baseFacts={BirthDate:dateVal,BirthTime:timeVal,...(z.standard?{StandardTime:z.standard.date+' '+z.standard.time}:{}),...(tst?{BirthPlace:place.country.name[0]+' '+place.city[0],TrueSolarTime:tst.date+' '+tst.time}:{}),ChartDate:z.r.chartDate,Gender:genderLabel,YinYang:zwTerm(c.yinYangGender),
+      LunarDate:li.lunarYear+'-'+(li.isLeapMonth?'閏':'')+Math.abs(li.lunarMonth)+'-'+li.lunarDay,FourPillars:li.fourPillars.join(' '),
       Bureau:zwTerm(c.wuxingJuName),LifePalace:ZW_BRANCHES[c.mingGongBranch],BodyPalace:ZW_BRANCHES[c.shenGongBranch]+' '+zwTerm(z.shen.name),
       MingZhu:zwTerm(c.mingZhu),ShenZhu:zwTerm(c.shenZhu),
       Palaces:[c.mingGongBranch,...c.palaces.map(p=>p.branch).filter(b=>b!==c.mingGongBranch)].map(b=>palaceFact(z.byBranch[b])),

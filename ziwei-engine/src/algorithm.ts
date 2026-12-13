@@ -198,56 +198,29 @@ export function getLunarInfo(
   year: number,
   month: number,
   day: number,
-  hour?: number,
+  clock: { year: number; month: number; day: number; hour24: number; minute: number },
+  lateZiSameDay = false,
   policy: LunarMonthPolicy = 'prev-month',
 ): LunarInfo {
-  const solar = Solar.fromYmd(year, month, day);
-  const lunar = solar.getLunar();
+  const lunar = Solar.fromYmd(year, month, day).getLunar();
   const effective = resolveEffectiveLunarDate(year, month, day, policy);
-  // lunar-javascript 没有 .d.ts，立春换年方法只在 runtime 上有，用 any 绕过
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const lu = lunar as any;
-  // 紫微斗数排盘年（正月初一换年，与上方 astro.config:yearDivide='normal' 同口径）
-  // 注意：节气四柱(下方)用 getEightChar() 精确到立春/节的时刻，八字四柱永远立春换年，跟紫微的"农历年"是两套
-  const yearStem = STEMS.indexOf(lu.getYearGan());
-  const yearBranch = BRANCHES.indexOf(lu.getYearZhi());
-  // ★ 节气四柱（年柱/月柱/日柱/时柱）+ 非节气四柱（农历口径月柱）
-  let fourPillars: [string, string, string, string] | undefined;
-  let fourPillarsLunar: [string, string, string, string] | undefined;
-  try {
-    // ★ 2026-09-01 立春/节气边界修正：节气四柱的年柱、月柱改用 getEightChar()（精确到立春/节的时刻）。
-    //   原用 getYearGanByLiChun()/getMonthGan() 是「按立春当天整天」切换、不看时刻 —— 立春当天凌晨出生
-    //   的会被算进新的一年，年/月柱各差一位（会员实测：2004-02-04 丑时应为癸未/乙丑，却排成甲申/丙寅）。
-    //   立春=2004-02-04 19:56，此人凌晨 2:40 生，本该上一年癸未。lunar-javascript 的 getYearGanByLiChun
-    //   即使传入时间也按日切换（实测无效），getEightChar 才精确到分。
-    //   时刻用「时辰中点」(index*2 点)近似，与排盘既有的真太阳时时辰同口径；日柱/时柱不受立春影响、保持原算法。
-    //   非节气日新旧完全一致（只有落在立春/十二节当天、交节时刻前后的人才会变），已抽样 12 例逐一比对验证。
-    const effHour = (hour !== undefined && hour >= 0 && hour <= 11) ? hour * 2 : 0;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const ec = (Solar as any).fromYmdHms(year, month, day, effHour, 0, 0).getLunar().getEightChar();
-    const yearGZ = ec.getYear() as string;    // 节气四柱年柱：立春精确换年
-    const monthGZ = ec.getMonth() as string;  // 节气四柱月柱：节气精确换月 + 五虎遁用立春校正后的年干
-    const dayGZ = `${lu.getDayGan()}${lu.getDayZhi()}`;
-    // 时柱：日干 + 时支共同决定；时干由 day stem + hour 推
-    // 规则：甲己日子时 → 甲子；乙庚日子时 → 丙子；丙辛 → 戊；丁壬 → 庚；戊癸 → 壬
-    const dayStem = STEMS.indexOf(lu.getDayGan());
-    const branchIdx = hour !== undefined && hour >= 0 && hour <= 11 ? hour : 0;
-    const timeStemBase = (dayStem % 5) * 2; // 子时起的天干
-    const timeStemIdx = (timeStemBase + branchIdx) % 10;
-    const timeGZ = `${STEMS[timeStemIdx]}${BRANCHES[branchIdx]}`;
-    fourPillars = [yearGZ, monthGZ, dayGZ, timeGZ];
+  const yearStem = STEMS.indexOf(lunar.getYearGan());
+  const yearBranch = BRANCHES.indexOf(lunar.getYearZhi());
 
-    // ★ 非节气四柱（对齐主流排盘软件「非节气四柱」）：年柱用农历年(正月初一换年，与紫微同口径)、
-    //   月柱按农历月(初一换月)重算 —— 节气交界日(如生在小暑后数十分钟)节气版会进下一月、农历版仍在本月，月柱差一位。
-    //   日/时柱不受年月口径影响，复用上方。lunar-javascript 无农历口径月柱方法，用五虎遁手算。
-    const absM = effective.lunarMonth;
-    const yearGZLunar = `${STEMS[yearStem]}${BRANCHES[yearBranch]}`;        // 农历年干支(正月初一换年)
-    const monthBranchIdx = (absM + 1) % 12;                                 // 农历月→月支(正月=寅)
-    const monthStemBase = ((yearStem % 5) * 2 + 2) % 10;                    // 五虎遁：农历年干定正月(寅)天干
-    const monthStemIdx = (monthStemBase + (absM - 1)) % 10;
-    const monthGZLunar = `${STEMS[monthStemIdx]}${BRANCHES[monthBranchIdx]}`;
-    fourPillarsLunar = [yearGZLunar, monthGZLunar, dayGZ, timeGZ];
-  } catch { /* lunar-javascript 接口异常时跳过 */ }
+  // 紫微排盤日可能已進位，交節仍按換日前的實際時刻判斷。
+  const ec = Solar.fromYmdHms(clock.year, clock.month, clock.day, clock.hour24, clock.minute, 0)
+    .getLunar().getEightChar();
+  ec.setSect(lateZiSameDay ? 2 : 1);
+  const dayGZ = ec.getDay();
+  const timeGZ = ec.getTime();
+  const fourPillars: [string, string, string, string] = [ec.getYear(), ec.getMonth(), dayGZ, timeGZ];
+
+  // 農曆月柱按五虎遁，以正月初一換年。
+  const absM = effective.lunarMonth;
+  const yearGZLunar = STEMS[yearStem] + BRANCHES[yearBranch];
+  const monthStemIdx = ((yearStem % 5) * 2 + 2 + absM - 1) % 10;
+  const monthGZLunar = STEMS[monthStemIdx] + BRANCHES[(absM + 1) % 12];
+  const fourPillarsLunar: [string, string, string, string] = [yearGZLunar, monthGZLunar, dayGZ, timeGZ];
 
   return {
     lunarYear: effective.lunarYear,
@@ -443,7 +416,7 @@ function applySchoolFuxun(palaces: Palace[]): void {
 
 export function generateChart(
   birthInfo: BirthInfo,
-  opts?: { leapMonth?: LunarMonthPolicy },
+  opts?: { leapMonth?: LunarMonthPolicy; lateZiSameDay?: boolean },
 ): ZiweiChart {
   const { year, month, day, hour, gender } = birthInfo;
   if (!Number.isInteger(hour) || hour < 0 || hour > 11) {
@@ -631,7 +604,12 @@ export function generateChart(
   );
 
   // ── 农历信息（含节气四柱）──
-  const lunarInfo = getLunarInfo(year, month, day, hour, leapMode);
+  const clock = birthInfo.origInput;
+  if (!clock) throw new Error('Missing birth clock time');
+  const lunarInfo = getLunarInfo(year, month, day, {
+    year: clock.year, month: clock.month, day: clock.day,
+    hour24: clock.clockHour, minute: clock.clockMinute,
+  }, opts?.lateZiSameDay, leapMode);
 
   // ★ 2026-08-14 金标准盘核对：截空/副截阴干对调 + 年支大耗 + 旬空成对副旬
   applySchoolJiekong(palaces, lunarInfo.yearStem);

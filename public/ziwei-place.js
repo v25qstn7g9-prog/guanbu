@@ -80,8 +80,7 @@ function zwEquationOfTime(utcMs){
   return 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
 }
 
-// 鐘錶時間 → 出生地真太陽時（回傳排盤要用的日期與時間）
-function zwTrueSolarTime(date, time, longitude, timeZone){
+function zwLocalInstant(date, time, timeZone){
   const [y, m, d] = date.split('-').map(Number);
   const [hh, mm] = time.split(':').map(Number);
   const clockAsUtc = Date.UTC(y, m - 1, d, hh, mm || 0);
@@ -89,6 +88,19 @@ function zwTrueSolarTime(date, time, longitude, timeZone){
   let utc = clockAsUtc - offset * 60000;
   const offsetCheck = zwZoneOffsetMin(utc, timeZone);
   if (offsetCheck !== offset) { offset = offsetCheck; utc = clockAsUtc - offset * 60000; }
+  return {utc, offset};
+}
+
+function zwTaipeiStandardTime(date, time){
+  const {utc, offset} = zwLocalInstant(date, time, 'Asia/Taipei');
+  // 戰前的 UTC+9 是標準時間。
+  if (date < '1946-01-01' || offset !== 540) return null;
+  const standard = new Date(utc + 480 * 60000).toISOString();
+  return {date:standard.slice(0,10), time:standard.slice(11,16)};
+}
+
+function zwTrueSolarTime(date, time, longitude, timeZone){
+  const {utc, offset} = zwLocalInstant(date, time, timeZone);
   const solar = new Date(utc + (longitude * 4 + zwEquationOfTime(utc)) * 60000);
   const pad = n => String(n).padStart(2, '0');
   return {
@@ -107,4 +119,4 @@ if (typeof LOCAL_READING_TRANSLATIONS !== 'undefined') {
   }));
 }
 
-if (typeof module !== 'undefined') module.exports = {ZW_PLACES, zwFindPlace, zwTrueSolarTime, zwPlaceName};
+if (typeof module !== 'undefined') module.exports = {ZW_PLACES, zwFindPlace, zwTrueSolarTime, zwTaipeiStandardTime, zwPlaceName};

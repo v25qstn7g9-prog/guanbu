@@ -41,3 +41,26 @@ test('pattern text in Traditional Chinese matches the build-time conversion of t
   const bad=[...strings].filter(s=>terms(s)!==convert(s));
   assert.deepEqual(bad,[]);
 });
+
+for(const [date,time,expected] of [
+  ['2004-02-04','19:30','癸未 乙丑 癸丑 壬戌'],
+  ['2004-02-04','20:30','甲申 丙寅 癸丑 壬戌'],
+  ['2004-02-04','02:40','癸未 乙丑 癸丑 癸丑'],
+  ['2026-12-07','10:30','丙午 己亥 乙卯 辛巳'],
+  ['2026-12-07','10:55','丙午 庚子 乙卯 辛巳'],
+  ['2026-12-07','11:30','丙午 庚子 乙卯 壬午'],
+]){
+  test('A1 solar pillars at '+date+' '+time,()=>{
+    const {chart}=engine.buildChart({date,time,gender:'M'});
+    assert.equal(chart.lunarInfo.fourPillars.join(' '),expected);
+  });
+}
+
+test('B1 only the BaZi day pillar changes for late Zi',()=>{
+  const birth={date:'1990-05-15',time:'23:30',gender:'M'};
+  const next=engine.buildChart(birth),same=engine.buildChart({...birth,lateZiSameDay:true});
+  assert.equal(next.chart.lunarInfo.fourPillars.join(' '),'庚午 辛巳 辛巳 戊子');
+  assert.equal(same.chart.lunarInfo.fourPillars.join(' '),'庚午 辛巳 庚辰 戊子');
+  assert.equal(next.chartDate,'1990-05-16');
+  assert.equal(same.chartDate,next.chartDate);
+});
