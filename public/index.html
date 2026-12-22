@@ -331,7 +331,7 @@
     .coin,.deck .back,.orb,.ritual-text,.tcard,.reveal > *{animation:none !important;}
   }
 </style>
-<link rel="stylesheet" href="themes.css" />
+<link rel="stylesheet" href="themes.css?v=20261222" />
 <script src="themes.js"></script>
 </head>
 <body>
@@ -346,10 +346,15 @@
   </div>
 
   <div class="hero">
-    <div class="mark">D I V I N A T I O N</div>
+    <div class="mark">GUANBU</div>
     <h1>觀卜</h1>
     <p class="tagline" i18n="tagline">心裡有事，就來問一卦</p>
-    <p i18n="subtitle">易經 · 塔羅 · 盧恩 · 每日運勢 · 紫微斗數</p>
+    <svg class="sky" viewBox="0 0 160 128" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="89" cy="64" r="52" opacity=".38"/><circle cx="89" cy="64" r="43" stroke-dasharray="1 5"/>
+      <path d="M84 34a30 30 0 1 0 32 43A32 32 0 0 1 84 34Z" fill="currentColor" stroke="none"/>
+      <ellipse cx="89" cy="64" rx="74" ry="17" transform="rotate(-28 89 64)" opacity=".75"/>
+      <path d="m109 30 2 9 8 2-8 2-2 9-2-9-8-2 8-2Z" fill="currentColor"/><circle cx="43" cy="94" r="3" fill="currentColor"/>
+    </svg>
     <div class="daily-quote" id="daily-quote"></div>
   </div>
 
@@ -391,6 +396,7 @@
     <div class="section-title">MAJOR ARCANA</div>
     <div class="field"><label i18n="lbl_question_opt">問題（可留白）</label><input class="input" id="tarot-question" maxlength="120" placeholder="例：這件事接下來三個月的發展？" i18n-ph="ph_tarot" /><div class="chips" data-chips="tarot" data-target="tarot-question"></div></div>
     <div class="field"><label i18n="lbl_spread">牌陣</label><select class="select" id="tarot-mode"><option value="1" i18n="opt_t1">單張指引</option><option value="3" i18n="opt_t3">三張牌｜過去・現在・未來</option></select></div>
+    <p class="method" i18n="tarot_rule"></p>
     <button class="btn crimson main-action" id="tarot-btn" i18n="btn_tarot">抽牌</button>
     <button type="button" class="btn secondary clear-action" data-clear="tarot" i18n="btn_clear_panel" hidden>清除重來</button>
     <div id="tarot-result"><div class="empty" i18n="empty_tarot">靜心片刻<br/>抽牌看看此刻該留意什麼</div></div>
@@ -401,6 +407,7 @@
     <div class="section-title">ELDER FUTHARK</div>
     <div class="field"><label i18n="lbl_question_opt">問題（可留白）</label><input class="input" id="runes-question" maxlength="120" placeholder="例：我現在最需要注意什麼？" i18n-ph="ph_runes" /><div class="chips" data-chips="runes" data-target="runes-question"></div></div>
     <div class="field"><label i18n="lbl_spread">符文陣</label><select class="select" id="runes-mode"><option value="1" i18n="opt_r1">單枚指引</option><option value="3" i18n="opt_r3">三枚｜現況・阻力・建議</option></select></div>
+    <p class="method" i18n="runes_rule"></p>
     <button class="btn runic main-action" id="runes-btn" i18n="btn_runes">抽符文</button>
     <button type="button" class="btn secondary clear-action" data-clear="runes" i18n="btn_clear_panel" hidden>清除重來</button>
     <div id="runes-result"><div class="empty" i18n="empty_runes">伸手入符文袋中<br/>抽出符文，聆聽它的訊息</div></div>
@@ -410,6 +417,7 @@
   <div class="panel" id="panel-daily">
     <div class="section-title cn" i18n="title_daily">今日運勢</div>
     <div class="field"><label i18n="lbl_birth">生日（選填）</label><input class="input" type="date" id="daily-birth" /></div>
+    <p class="method" i18n="daily_rule"></p>
     <button class="btn gold main-action" id="daily-btn" i18n="btn_daily">查看今日運勢</button>
     <button type="button" class="btn secondary clear-action" data-clear="daily" i18n="btn_clear_panel" hidden>清除重來</button>
     <div id="daily-result"><div class="empty" i18n="empty_daily">按下查看，抓出今天的運勢</div></div>
@@ -451,7 +459,7 @@
 <script src="yijing-hexagrams.js"></script>
 <script src="yijing-evidence.js"></script>
 <script src="ziwei-terms.js"></script>
-<script src="ziwei-place.js?v=20261213"></script>
+<script src="ziwei-place.js?v=20261222"></script>
 <script src="ziwei-explain.js"></script>
 <script>
 // ---------------- i18n 三語完整對照表 ----------------
@@ -612,7 +620,7 @@ const RESULT_ID = {yijing:'yijing-result',tarot:'tarot-result',runes:'runes-resu
 function renderExtras(){
   const L = dict[currentLang];
   const now = new Date();
-  const dayNo = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+  const dayNo = (Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()) - Date.UTC(now.getFullYear(),0,0)) / 86400000;
   const q = L.quotes[dayNo % L.quotes.length];
   const dq = document.getElementById('daily-quote');
   if (dq) dq.innerHTML = `<b>${esc(L.quote_label)}</b>${esc(q)}`;
@@ -708,7 +716,7 @@ function onRitual(btnId, kind, fn){
         void resEl.offsetWidth;
         resEl.classList.add('reveal');
       }
-    }, reduce ? 250 : 1500);
+    }, reduce ? 0 : 320);
   });
 }
 
@@ -932,8 +940,11 @@ Object.assign(dict.id, {lbl_yj_cast:'Cara melempar', opt_yj_auto:'Lempar koin ot
 Object.assign(dict.zh, {hex_detail_title:'卦象詳解', hex_text:'經文節錄', hex_ni:'第三方天紀摘要', hex_advice:'占斷', hex_detail_source:'未核既有摘要與經文節錄來自第三方專案 Renhuai123/ziwei-doushu 整理的簡短摘要（程式 MIT 授權，取自上游 1059c34 版），上游自述參考倪海廈《人間道·64卦易圖》與《斷易天機》。這不是原典全文，也不是完整的倪師學說，未逐條核對原話；沒有逐爻爻辭。'});
 Object.assign(dict.en, {hex_detail_title:'Hexagram Details', hex_text:'Text excerpt', hex_ni:'Third-party Tianji summary', hex_advice:'Verdict', hex_detail_source:'The unreviewed legacy summaries and text excerpts are compiled by the third-party project Renhuai123/ziwei-doushu (code under MIT, taken from upstream version 1059c34), which says it draws on Ni Hai Xia\'s 64-hexagram lectures and the Duan Yi Tian Ji. They are not the original texts or Master Ni\'s complete teaching, have not been checked line by line, and do not include the individual line texts.'});
 Object.assign(dict.id, {hex_detail_title:'Rincian Heksagram', hex_text:'Kutipan teks', hex_ni:'Ringkasan Tianji pihak ketiga', hex_advice:'Petunjuk', hex_detail_source:'Ringkasan lama dan kutipan teks yang belum ditinjau berasal dari proyek pihak ketiga Renhuai123/ziwei-doushu (kode berlisensi MIT, dari versi upstream 1059c34), yang menyatakan merujuk kuliah 64 heksagram Ni Hai Xia dan Duan Yi Tian Ji. Ini bukan teks asli atau ajaran lengkap Guru Ni, belum diperiksa baris demi baris, dan tidak memuat teks tiap garis.'});
+Object.assign(dict.zh, {"chart_lunar": "排盤農曆（閏月分上下半月取月）", "zw_gap": "此時間因調整時鐘而不存在，請核對出生地和時間。", "zw_fold": "時鐘回撥，此時間出現兩次。目前無法指定哪一次，暫停排盤。", "tarot_rule": "22 張大阿爾克那 · 逆位機率 35% · 不重複抽取", "runes_rule": "24 枚符文 · 不重複抽取", "daily_rule": "依日期與選填生日從 10 則提示中選取，能量為 3 至 5 點，僅供娛樂。"});
 Object.assign(dict.zh, {zw_err_year:'目前只能排 1900～2100 年出生的命盤（有選出生地時，以換算真太陽時後的日期為準）。', ai_too_large:'這次要給 AI 的資料太多，超過上限，所以沒有送出。上面的本地結果仍然有效。', zw_err_input:'出生日期、時間或性別的格式不正確，請重新選擇', zw_ev_title:'格局依據', zw_ev_required:'成立條件', zw_ev_bonus:'加分', zw_ev_breaking:'破格警示', zw_ev_source:'出處', zw_ev_has_break:'有破格警示', zw_ev_zh_only:'', zw_ev_note:'格局由第三方程式 Renhuai123/ziwei-doushu 依規則判定，出處為上游標註，未逐條核對原典；只列已成立的格局。', zw_lv_excellent:'大吉', zw_lv_good:'吉', zw_lv_neutral:'中性', zw_lv_caution:'需留意'});
+Object.assign(dict.en, {"chart_lunar": "Chart month (split leap month)", "zw_gap": "Clock change skipped this time. Check birthplace and time.", "zw_fold": "This local time occurred twice. Chart unavailable until the offset can be specified.", "tarot_rule": "22 Major Arcana · 35% reversed · No repeats", "runes_rule": "24 runes · No repeats", "daily_rule": "Date and optional birthday select one of 10 prompts. Energy ranges from 3 to 5 for entertainment."});
 Object.assign(dict.en, {zw_err_year:'Charts can only be made for births from 1900 to 2100 (with a birthplace, the date after true solar time conversion counts).', ai_too_large:'There was too much data to send to the AI, so it was not sent. The results above are still valid.', zw_err_input:'The birth date, time or gender is not valid. Please choose again.', zw_ev_title:'Pattern Evidence', zw_ev_required:'Conditions met', zw_ev_bonus:'Bonus', zw_ev_breaking:'Breaking warnings', zw_ev_source:'Source', zw_ev_has_break:'Has warnings', zw_ev_zh_only:'The detailed conditions, warnings and classical sources are only available in Chinese. Switch to Chinese to read them.', zw_ev_note:'Patterns are detected by rules in the third-party program Renhuai123/ziwei-doushu; sources are as labelled upstream and have not been checked against the classics line by line. Only patterns that are met are listed.', zw_lv_excellent:'Very good', zw_lv_good:'Good', zw_lv_neutral:'Neutral', zw_lv_caution:'Take care'});
+Object.assign(dict.id, {"chart_lunar": "Bulan bagan (bulan kabisat dibagi dua)", "zw_gap": "Jam ini dilewati saat perubahan waktu. Periksa kota dan jam.", "zw_fold": "Jam ini terjadi dua kali. Bagan tidak tersedia tanpa pilihan offset.", "tarot_rule": "22 Arkana Mayor · 35% terbalik · Tanpa pengulangan", "runes_rule": "24 rune · Tanpa pengulangan", "daily_rule": "Tanggal dan tanggal lahir opsional memilih 1 dari 10 pesan. Energi 3–5 untuk hiburan."});
 Object.assign(dict.id, {zw_err_year:'Bagan hanya bisa dibuat untuk kelahiran tahun 1900 sampai 2100 (bila tempat lahir dipilih, yang dihitung adalah tanggal setelah konversi waktu matahari sejati).', ai_too_large:'Data untuk AI terlalu banyak sehingga tidak dikirim. Hasil di atas tetap berlaku.', zw_err_input:'Tanggal, jam atau jenis kelamin tidak valid. Silakan pilih lagi.', zw_ev_title:'Dasar Pola', zw_ev_required:'Syarat terpenuhi', zw_ev_bonus:'Nilai tambah', zw_ev_breaking:'Peringatan pematah', zw_ev_source:'Sumber', zw_ev_has_break:'Ada peringatan', zw_ev_zh_only:'Rincian syarat, peringatan, dan sumber klasik hanya tersedia dalam bahasa Mandarin. Ganti ke bahasa Mandarin untuk membacanya.', zw_ev_note:'Pola dideteksi oleh aturan program pihak ketiga Renhuai123/ziwei-doushu; sumber sesuai label upstream dan belum diperiksa dengan teks klasik baris demi baris. Hanya pola yang terpenuhi yang dicantumkan.', zw_lv_excellent:'Sangat baik', zw_lv_good:'Baik', zw_lv_neutral:'Netral', zw_lv_caution:'Perlu hati-hati'});
 Object.assign(dict.zh, {btn_clear_panel:'清除重來'});
 Object.assign(dict.en, {btn_clear_panel:'Clear and start over'});
@@ -992,17 +1003,20 @@ applyLang(currentLang);
 // ---------------- 完全不改動核心算術與演算法 ----------------
 const TAROT = [["The Fool愚者","可以踏出第一步"],["The Magician魔術師","手上的牌其實夠用"],["The High Priestess女祭司","答案在你心裡"],["The Empress皇后","適合養與創造"],["The Emperor皇帝","把規則界線講清楚"],["The Hierophant教皇","可以聽前輩建議"],["The Lovers戀人","到了要選的時候"],["The Chariot戰車","方向對了就全力推"],["Strength力量","溫柔堅定比硬槓贏"],["The Hermit隱者","想清楚再出場"],["Wheel of Fortune命運之輪","風向在轉順勢走"],["Justice正義","誠實面對算清楚"],["The Hanged Man倒吊人","換個角度看問題"],["Death死神","舊的結束新的才會來"],["Temperance節制","慢一點融合會更穩"],["The Devil惡魔","看清是什麼綁住你"],["The Tower高塔","舊架構該震一下崩掉"],["The Star星星","希望與微光漸回"],["The Moon月亮","霧沒散先別大決定"],["The Sun太陽","天氣好適合往前"],["Judgement審判","該醒了認帳往前"],["The World世界","完成收尾開新章"]];
 
+function drawIndices(size,count){
+  if(!Number.isInteger(count) || count<1 || count>size) throw new RangeError('Invalid spread');
+  const pool=Array.from({length:size},(_,i)=>i);
+  for(let i=0;i<count;i++){
+    const j=i+Math.floor(Math.random()*(size-i));
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  return pool.slice(0,count);
+}
+
 onRitual('tarot-btn','tarot', ()=>{
   const mode = Number(document.getElementById('tarot-mode').value);
   const question = document.getElementById('tarot-question').value.trim();
-  const picked = [];
-  const used = new Set();
-  while(picked.length<mode){
-    const idx = Math.floor(Math.random()*TAROT.length);
-    if(used.has(idx)) continue;
-    used.add(idx);
-    picked.push({idx,reversed:Math.random()<0.35});
-  }
+  const picked = drawIndices(TAROT.length,mode).map(idx=>({idx,reversed:Math.random()<0.35}));
 
   let html = question?`<div class="question-echo">「${esc(question)}」</div>`:'';
   html += `<div class="cards-row">${picked.map((p,i)=>tarotCardHTML(p,i,mode)).join('')}</div>`;
@@ -1076,6 +1090,15 @@ function hexDetailFact(num){
   return `${d.image}；經文節錄：${d.text}；第三方天紀摘要：${d.ni}；占斷：${d.advice}`;
 }
 
+function castLines(lines){
+  const bits = lines.map(v => (v===7||v===9)?1:0);
+  const changedBits = lines.map((v,i)=> (v===6||v===9) ? 1-bits[i] : bits[i]);
+  const hexNum = hexFromBits(bits);
+  const changedNum = hexFromBits(changedBits);
+  const moving = lines.map((v,i)=>(v===6||v===9)?i:-1).filter(i=>i>=0);
+  return {bits,changedBits,hexNum,changedNum,moving};
+}
+
 onRitual('yijing-btn','yijing', ()=>{
   if (typeof YijingEvidence === 'undefined') {
     document.getElementById('yijing-result').innerHTML = `<div class="empty" role="alert">${uiText('yj_source_error')}</div>`;
@@ -1086,11 +1109,7 @@ onRitual('yijing-btn','yijing', ()=>{
   const lines = manual || [];
   if (!manual) for(let i=0;i<6;i++) lines.push(tossLine());
 
-  const bits = lines.map(v => (v===7||v===9)?1:0);
-  const changedBits = lines.map((v,i)=> (v===6||v===9) ? 1-bits[i] : bits[i]);
-  const hexNum = hexFromBits(bits);
-  const changedNum = hexFromBits(changedBits);
-  const moving = lines.map((v,i)=>(v===6||v===9)?i:-1).filter(i=>i>=0);
+  const {changedBits,hexNum,changedNum,moving}=castLines(lines);
 
   function renderHex(vals, title, num, changedView=false){
     let h = `<div class="hex-box"><div class="section-title cn">${uiText(title)}</div><div class="hexagram">`;
@@ -1154,8 +1173,7 @@ const RUNES = [
 onRitual('runes-btn','runes', ()=>{
   const mode = Number(document.getElementById('runes-mode').value);
   const question = document.getElementById('runes-question').value.trim();
-  const used=new Set(), picked=[];
-  while(picked.length<mode){ const idx=Math.floor(Math.random()*RUNES.length); if(!used.has(idx)){used.add(idx);picked.push(idx);} }
+  const picked=drawIndices(RUNES.length,mode);
   const labels=mode===3?dict[currentLang].rune_labels:[dict[currentLang].rune_single];
   let html=question?`<div class="question-echo">「${esc(question)}」</div>`:'';
   picked.forEach((idx,i)=>{
@@ -1188,17 +1206,22 @@ const DAILY_MSGS = [
   "回頭看長期計畫的進度。微調方向，通常比重來一輪省力。"
 ];
 
+function dailyReading(y,m,day,birth){
+  const birthSeed = birth ? Number(birth.replaceAll('-', '')) : 0;
+  const seed = Math.abs((y * 10000 + m * 100 + day) * 31 + birthSeed * 17);
+  const adviceIndex = seed % DAILY_MSGS.length;
+  const advice = DAILY_MSGS[adviceIndex];
+  const energy = 3 + (seed % 3);
+  return {advice,energy};
+}
+
 onRitual('daily-btn','daily', ()=>{
   if (!validBirthDate(document.getElementById('daily-birth'), 'daily-result')) return;
   const birth = document.getElementById('daily-birth').value || '';
   const d = new Date();
   const y = d.getFullYear(), m = d.getMonth()+1, day = d.getDate();
   const dateStr = `${y}/${String(m).padStart(2,'0')}/${String(day).padStart(2,'0')}`;
-  const birthSeed = birth ? Number(birth.replaceAll('-', '')) : 0;
-  const seed = Math.abs((y * 10000 + m * 100 + day) * 31 + birthSeed * 17);
-  const adviceIndex = seed % DAILY_MSGS.length;
-  const advice = DAILY_MSGS[adviceIndex];
-  const energy = 3 + (seed % 3);
+  const {advice,energy}=dailyReading(y,m,day,birth);
   let html = `<div class="daily-date">${dateStr}</div>`;
   html += `<div class="stars"><span class="label">${uiText('daily_energy')}</span><span class="dots">${'●'.repeat(energy)}${'○'.repeat(5-energy)}</span></div>`;
   html += `<div class="daily-msg">${readingText(advice)}</div>`;
@@ -1206,7 +1229,7 @@ onRitual('daily-btn','daily', ()=>{
   html += aiDaily.html;
   const resContainer = document.getElementById('daily-result');
   resContainer.innerHTML = html;
-  const facts = { DailyEnergy: `${energy}/5 Stars`, Advice: advice, BirthDate: birth || 'Not provided', Date: dateStr };
+  const facts = { Method:'Date-based prompt selection, entertainment only', DailyEnergy: `${energy}/5 Stars`, Advice: advice, BirthDate: birth || 'Not provided', Date: dateStr };
   fillAiExplain(aiDaily.id, 'daily', '', facts);
   attachChatSection('daily-result', 'daily', '', facts);
 });
@@ -1286,7 +1309,10 @@ const ZW_STAR_ORDER={major:0,lucky:1,sha:2,minor:3};
 function zwTerm(s){ return ZW_S2T[s] || s; }
 
 // 引擎的錯誤換成看得懂的提示：年份超出範圍（含真太陽時換算後跨到 1899 年）另外說明
-function zwInputErrorKey(e){ return /year must be/.test(e?.message||'') ? 'zw_err_year' : 'zw_err_input'; }
+function zwInputErrorKey(e){
+  if(e.message==='invalid time: gap') return 'zw_gap';
+  if(e.message==='invalid time: fold') return 'zw_fold';
+  return /year must be/.test(e?.message||'') ? 'zw_err_year' : 'zw_err_input'; }
 // 有些瀏覽器的時間會帶秒，先去掉；其餘檢查交給引擎的 validateBirth（只有一套規則）
 function zwNormalizeTime(t){ return /^\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(t) ? t.slice(0,5) : t; }
 
@@ -1495,7 +1521,7 @@ onRitual('ziwei-btn','ziwei', async () => {
       html+='<div class="smart-chip"><span>'+uiText(tst?'zw_tst':'zw_dst')+'</span><strong>'+esc(stamp)+'</strong></div>';
     }
     html+='<div class="smart-chip"><span>'+uiText('lbl_gender')+'</span><strong>'+uiText(gender==='F'?'opt_female':'opt_male')+' · '+readingText(zwTerm(c.yinYangGender))+'</strong></div>';
-    html+='<div class="smart-chip"><span>'+uiText('lunar')+'</span><strong>'+lunarText+'</strong></div>';
+    html+='<div class="smart-chip"><span>'+uiText('chart_lunar')+'</span><strong>'+lunarText+'</strong></div>';
     html+='<div class="smart-chip"><span>'+uiText('zw_bureau')+'</span><strong>'+readingText(zwTerm(c.wuxingJuName))+'</strong></div>';
     html+='<div class="smart-chip"><span>'+uiText('zw_current')+'</span><strong>'+c.currentAge+uiText('age_unit')+(cur?' · '+cur.startAge+'–'+cur.endAge+uiText('age_unit'):'')+'</strong></div></div>';
     if((adjusted?.time||timeVal).startsWith('23:')){
@@ -1530,7 +1556,7 @@ onRitual('ziwei-btn','ziwei', async () => {
     chartZoom.onclick=()=>{const expanded=resultEl.querySelector('.chart-scroll').classList.toggle('expanded');chartZoom.setAttribute('aria-pressed',String(expanded));chartZoom.textContent=readingLayoutLabels()[expanded?'fit':'zoom'];};
     const palaceFact=p=>{const ss=p.stars.filter(s=>s.type!=='minor');return zwTerm(p.name)+'('+ZW_STEMS[p.stem]+ZW_BRANCHES[p.branch]+(p.daXianAge?' '+p.daXianAge[0]+'-'+p.daXianAge[1]:'')+'): '+(ss.length?ss.map(ziweiFactStar).join('、'):'空宮');};
     const baseFacts={BirthDate:dateVal,BirthTime:timeVal,...(z.standard?{StandardTime:z.standard.date+' '+z.standard.time}:{}),...(tst?{BirthPlace:place.country.name[0]+' '+place.city[0],TrueSolarTime:tst.date+' '+tst.time}:{}),ChartDate:z.r.chartDate,Gender:genderLabel,YinYang:zwTerm(c.yinYangGender),
-      LunarDate:li.lunarYear+'-'+(li.isLeapMonth?'閏':'')+Math.abs(li.lunarMonth)+'-'+li.lunarDay,FourPillars:li.fourPillars.join(' '),
+      LunarPolicy:'Zi Wei chart date, leap month split after day 15, not civil lunar date',LunarDate:li.lunarYear+'-'+(li.isLeapMonth?'閏':'')+Math.abs(li.lunarMonth)+'-'+li.lunarDay,FourPillars:li.fourPillars.join(' '),
       Bureau:zwTerm(c.wuxingJuName),LifePalace:ZW_BRANCHES[c.mingGongBranch],BodyPalace:ZW_BRANCHES[c.shenGongBranch]+' '+zwTerm(z.shen.name),
       MingZhu:zwTerm(c.mingZhu),ShenZhu:zwTerm(c.shenZhu),
       Palaces:[c.mingGongBranch,...c.palaces.map(p=>p.branch).filter(b=>b!==c.mingGongBranch)].map(b=>palaceFact(z.byBranch[b])),

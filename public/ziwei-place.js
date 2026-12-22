@@ -64,10 +64,16 @@ function zwFindPlace(countryId, cityIndex){
 }
 
 // 這個時區在某個 UTC 時刻的時差（分鐘），含當年的夏令時間
+const zwZoneFormats = new Map();
 function zwZoneOffsetMin(utcMs, timeZone){
   const parts = {};
-  new Intl.DateTimeFormat('en-US', {timeZone, hourCycle:'h23', year:'numeric', month:'2-digit', day:'2-digit',
-    hour:'2-digit', minute:'2-digit', second:'2-digit'}).formatToParts(new Date(utcMs)).forEach(p => { parts[p.type] = p.value; });
+  let formatter = zwZoneFormats.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-US', {timeZone, hourCycle:'h23', year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    zwZoneFormats.set(timeZone, formatter);
+  }
+  formatter.formatToParts(new Date(utcMs)).forEach(p => { parts[p.type] = p.value; });
   const asUtc = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour) % 24, Number(parts.minute), Number(parts.second));
   return Math.round((asUtc - utcMs) / 60000);
 }
@@ -75,8 +81,9 @@ function zwZoneOffsetMin(utcMs, timeZone){
 // NOAA 均時差（分鐘）：太陽實際位置和平均時間的差
 function zwEquationOfTime(utcMs){
   const d = new Date(utcMs);
-  const dayOfYear = Math.floor((utcMs - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000) + 1;
-  const g = 2 * Math.PI / 365 * (dayOfYear - 1 + (d.getUTCHours() - 12) / 24);
+  const year = d.getUTCFullYear();
+  const start = Date.UTC(year, 0, 1);
+  const g = 2 * Math.PI * (utcMs - start - 43200000) / (Date.UTC(year + 1, 0, 1) - start);
   return 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
 }
 
@@ -84,11 +91,13 @@ function zwLocalInstant(date, time, timeZone){
   const [y, m, d] = date.split('-').map(Number);
   const [hh, mm] = time.split(':').map(Number);
   const clockAsUtc = Date.UTC(y, m - 1, d, hh, mm || 0);
-  let offset = zwZoneOffsetMin(clockAsUtc, timeZone);
-  let utc = clockAsUtc - offset * 60000;
-  const offsetCheck = zwZoneOffsetMin(utc, timeZone);
-  if (offsetCheck !== offset) { offset = offsetCheck; utc = clockAsUtc - offset * 60000; }
-  return {utc, offset};
+  // Round-trip both sides of a clock change before accepting a civil time.
+  const offsets = new Set([-1, 1].map(day => zwZoneOffsetMin(clockAsUtc + day * 86400000, timeZone)));
+  const matches = [...offsets].filter(offset => zwZoneOffsetMin(clockAsUtc - offset * 60000, timeZone) === offset);
+  if (!matches.length) throw new RangeError('invalid time: gap');
+  if (matches.length > 1) throw new RangeError('invalid time: fold');
+  const [offset] = matches;
+  return {utc:clockAsUtc - offset * 60000, offset};
 }
 
 function zwTaipeiStandardTime(date, time){
