@@ -80,3 +80,27 @@
 @media(prefers-reduced-motion:reduce) {
   [data-forma-theme] *, [data-forma-theme] *::before, [data-forma-theme] *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 }
+
+[data-forma-theme="guanbu-quiet"] {
+  --bg:#101825; --panel:#182435; --panel-border:#37475c; --text:#f3f1eb; --sub:#bbcad8;
+  --gold:#f3d294; --forma-surface:#111d2c; --forma-accent:#95cfc8; --forma-action:#efd098; --forma-action-text:#182435;
+}
+[data-forma-theme] .top-bar { justify-content:space-between; margin:0; }
+[data-forma-theme] :is(.lang-btn,.forma-theme-select) { background:transparent; border:0; color:var(--sub); padding-inline:0; }
+[data-forma-theme] .hero { text-align:left; position:relative; padding:16px 0 0; margin:0; border:0; }
+[data-forma-theme] .hero .mark { letter-spacing:.28em; color:var(--gold); margin:0 0 3px; }
+[data-forma-theme] .hero h1 { font:600 38px/1.35 "Noto Serif TC",serif; letter-spacing:.18em; color:var(--text); padding:0; }
+[data-forma-theme] .hero .tagline { font-size:14px; margin:4px 0 18px; max-width:62%; color:var(--sub); }
+[data-forma-theme] .sky { position:absolute; right:0; top:5px; width:min(40%,158px); color:var(--gold); }
+[data-forma-theme] .hero .daily-quote { background:none; border:0; border-top:1px solid var(--panel-border); padding:12px 0; margin:0; font-size:13px; line-height:1.65; text-align:left; max-width:none; }
+[data-forma-theme] .tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; padding:0; margin:0 0 16px; border:0; border-radius:0; background:none; }
+[data-forma-theme] .tabs .tab { padding:8px 0; border:0; border-bottom:2px solid var(--panel-border); border-radius:0; background:none; box-shadow:none; color:var(--sub); font-size:14px; letter-spacing:0; min-width:0; white-space:normal; }
+[data-forma-theme] .tabs .tab.active { border-color:var(--gold); color:var(--gold); font-weight:700; }
+[data-forma-theme] .panel { padding:18px; box-shadow:none; }
+[data-forma-theme] .section-title { font-size:20px; margin:0 0 16px; text-align:left; color:var(--text); letter-spacing:.08em; }
+[data-forma-theme] .method { color:var(--sub); line-height:1.6; font-size:13px; margin:0 0 14px; }
+[data-forma-theme] .chips { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+[data-forma-theme] .chip { font-size:13px; padding:5px; white-space:normal; line-height:1.4; }
+[data-forma-theme] .main-action { border-radius:10px; margin:0; }
+@media(max-width:360px){ [data-forma-theme] .panel { padding:12px; } }
+[data-forma-theme] .hero .daily-quote { border-radius:0; }
